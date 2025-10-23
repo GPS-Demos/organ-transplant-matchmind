@@ -1,0 +1,5 @@
+{
+  "name": "MatchMind Viewer 2.0",
+  "description": "A client-side web application to view and analyze DICOM (.dcm) medical imaging files. Upload a file to render the image, inspect metadata, view pixel distribution histograms, and generate ASCII art previews, all within your browser.",
+  "requestFramePermissions": []
+}

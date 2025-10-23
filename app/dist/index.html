@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MatchMind Donor Report</title>
+    
+
+    <script>
+      // Immediately set the theme on page load to prevent flashing and ensure the correct class is present.
+      (function() {
+        try {
+          const theme = localStorage.getItem('theme');
+          if (theme === 'dark') {
+            document.documentElement.classList.add('dark');
+          } else {
+            // Default to light, ensure 'dark' is not present
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (_) {}
+      })();
+    </script>
+    <script>
+      // Define tailwind object and config BEFORE loading the Tailwind CDN script.
+      // This ensures the 'class' strategy for dark mode is correctly applied.
+      window.tailwind = {
+        config: {
+          darkMode: 'class',
+        }
+      };
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Add pdf.js library for PDF text extraction -->
+    <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.4.120/build/pdf.min.js"></script>
+    <script>
+        // Set the workerSrc for pdf.js to load its worker script from the CDN
+        pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdn.jsdelivr.net/npm/pdfjs-dist@3.4.120/build/pdf.worker.min.js`;
+    </script>
+    <script type="importmap">
+    {
+      "imports": {
+        "react": "https://aistudiocdn.com/react@^19.2.0",
+        "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+        "react/": "https://aistudiocdn.com/react@^19.2.0/",
+        "@google/genai": "https://aistudiocdn.com/@google/genai@^0.15.0",
+        "uuid": "https://aistudiocdn.com/uuid@^13.0.0",
+        "react-dropzone": "https://aistudiocdn.com/react-dropzone@^14.3.8"
+      }
+    }
+    </script>
+  <script type="module" crossorigin src="/assets/index-DzqNVK0e.js"></script>
+</head>
+  <body>
+    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div id="root"></div>
+  </body>
+</html>

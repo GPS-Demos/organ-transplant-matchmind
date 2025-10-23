@@ -1,0 +1,21 @@
+{
+  "name": "organ-transplant-matchmind",
+  "version": "1.0.0",
+  "description": "MatchMind - Organ transplant matching and donor management system",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "deploy": "npm run build && firebase deploy --only hosting:matchmind-organ-transplant-test"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
+    "firebase-tools": "^14.20.0",
+    "vite": "^5.0.0"
+  },
+  "dependencies": {
+    "firebase": "^10.14.1"
+  }
+}
