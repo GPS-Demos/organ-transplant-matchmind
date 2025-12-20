@@ -3,8 +3,33 @@ import Card from '../Card';
 import Section from '../Section';
 import StatusIndicator from '../StatusIndicator';
 import AiEditModal from '../AiEditModal';
-import { DonorData, Persona, ReportType } from '../../types';
+import { DonorData, Persona } from '../../types';
 import { rewriteSection, generateReportSummary } from '../../utils/gemini';
+
+// Helper function to render classification with an emoji
+const renderClassificationWithEmoji = (text: string) => {
+    if (!text) return null;
+    const lowerText = text.toLowerCase();
+    let emoji = '';
+    if (lowerText === 'green') emoji = '🟢';
+    else if (lowerText === 'yellow') emoji = '🟡';
+    else if (lowerText === 'red') emoji = '🔴';
+    
+    if (emoji) {
+        return <span className="flex items-center space-x-2">{emoji}<span>{text}</span></span>;
+    }
+    return text;
+};
+
+const getClassificationColor = (classificationText: string) => {
+    if (!classificationText) return 'text-gray-800 dark:text-gray-200';
+    const lowerText = classificationText.toLowerCase();
+    if (lowerText.includes('ideal')) return 'text-green-600 dark:text-green-400';
+    if (lowerText.includes('extended')) return 'text-orange-600 dark:text-orange-400';
+    if (lowerText.includes('poor')) return 'text-red-600 dark:text-red-400';
+    return 'text-gray-800 dark:text-gray-200';
+};
+
 
 interface LungDonationReportProps {
     donorData: DonorData;
@@ -22,31 +47,9 @@ interface EditableSection {
 const LungDonationReport: React.FC<LungDonationReportProps> = ({ donorData, setDonorData, setError, persona }) => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editingSection, setEditingSection] = useState<EditableSection | null>(null);
-    const [isRegenerating, setIsRegenerating] = useState(false);
     
     const data = donorData.lung;
     const saltData = data.saltAssessment;
-
-    useEffect(() => {
-        const regenerateSummary = async () => {
-            setIsRegenerating(true);
-            try {
-                setError(null);
-                const newSummary = await generateReportSummary('lung', donorData);
-                setDonorData(prev => ({
-                    ...prev,
-                    lung: { ...prev.lung, overview: { ...prev.lung.overview, geminiSummary: { ...prev.lung.overview.geminiSummary, details: newSummary } } }
-                }));
-            } catch (error) {
-                console.error("Failed to regenerate lung summary", error);
-                setError("Failed to automatically regenerate the lung summary. The AI service may be temporarily unavailable.");
-            } finally {
-                setIsRegenerating(false);
-            }
-        };
-        regenerateSummary();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [donorData.variables]);
 
     const handleEditClick = (path: (string | number)[], title: string) => {
         let content: any = data;
@@ -98,30 +101,25 @@ const LungDonationReport: React.FC<LungDonationReportProps> = ({ donorData, setD
         <>
             <div className="space-y-8">
                 <Card>
-                    <Section title="Lung Donor Overview">
+                    <Section title="Lung Donation Overview">
                         <div className="space-y-6">
                             <div className="relative group">
                                 <h4 className="text-lg font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                                    SALT Summary Classification: <span className="font-bold text-yellow-600 dark:text-yellow-400">{data.overview.saltSummary.classification}</span>
+                                    Lung Donation Criteria Summary: <span className={`font-bold ${getClassificationColor(data.overview.saltSummary.classification)}`}>{data.overview.saltSummary.classification}</span>
                                 </h4>
-                                <div className="border-l-4 border-yellow-500 pl-4 pr-8">
+                                <div className="border-l-4 border-orange-500 pl-4 pr-8">
                                     <p className="text-gray-600 dark:text-gray-400 leading-relaxed">{data.overview.saltSummary.details}</p>
                                 </div>
-                                {persona !== 'transplant_center' && <AiEditButton onClick={() => handleEditClick(['overview', 'saltSummary', 'details'], 'SALT Summary')} />}
+                                {persona !== 'transplant_center' && <AiEditButton onClick={() => handleEditClick(['overview', 'saltSummary', 'details'], 'Lung Donation Criteria Summary')} />}
                             </div>
                              <div className="relative group">
-                                {isRegenerating && (
-                                    <div className="absolute inset-0 bg-white/80 dark:bg-gray-800/80 flex items-center justify-center rounded-md z-10">
-                                        <p className="text-gray-600 dark:text-gray-300 font-medium animate-pulse">Regenerating summary with new data...</p>
-                                    </div>
-                                )}
                                 <h4 className="text-lg font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                                    Gemini Summary Classification: <span className="font-bold text-yellow-600 dark:text-yellow-400">{data.overview.geminiSummary.classification}</span>
+                                    MatchMind AI Summary Classification: <span className={`font-bold ${getClassificationColor(data.overview.geminiSummary.classification)}`}>{data.overview.geminiSummary.classification}</span>
                                 </h4>
                                 <div className="border-l-4 border-blue-500 pl-4 pr-8">
                                     <p className="text-gray-600 dark:text-gray-400 leading-relaxed">{data.overview.geminiSummary.details}</p>
                                 </div>
-                                {persona !== 'transplant_center' && <AiEditButton onClick={() => handleEditClick(['overview', 'geminiSummary', 'details'], 'Gemini Summary')} />}
+                                {persona !== 'transplant_center' && <AiEditButton onClick={() => handleEditClick(['overview', 'geminiSummary', 'details'], 'MatchMind AI Summary')} />}
                             </div>
                         </div>
                     </Section>
@@ -145,15 +143,26 @@ const LungDonationReport: React.FC<LungDonationReportProps> = ({ donorData, setD
                                     </tr>
                                 </thead>
                                 <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-                                    {data.findings.table.map((row: any, index: number) => (
-                                        <tr key={index}>
-                                            <td className="px-4 py-4 font-medium text-gray-800 dark:text-gray-200 align-top">{row.component}</td>
-                                            <td className="px-4 py-4 text-gray-600 dark:text-gray-400 align-top">{row.edema || <div className="flex justify-start"><StatusIndicator color={row.edemaStatus || 'none'} /></div>}</td>
-                                            <td className="px-4 py-4 text-gray-600 dark:text-gray-400 align-top">{row.atelectasis || <div className="flex justify-start"><StatusIndicator color={row.atelectasisStatus || 'none'} /></div>}</td>
-                                            <td className="px-4 py-4 text-gray-600 dark:text-gray-400 align-top">{row.pneumonia || <div className="flex justify-start"><StatusIndicator color={row.pneumoniaStatus || 'none'} /></div>}</td>
-                                            <td className="px-4 py-4 text-gray-600 dark:text-gray-400 align-top">{row.contusion || <div className="flex justify-start"><StatusIndicator color={row.contusionStatus || 'none'} /></div>}</td>
-                                        </tr>
-                                    ))}
+                                    {(data.findings.table || []).map((row: any, index: number) => {
+                                        const isClassificationRow = row.component === 'Pathology Classification';
+                                        return (
+                                            <tr key={index}>
+                                                <td className="px-4 py-4 font-medium text-gray-800 dark:text-gray-200 align-top">{row.component}</td>
+                                                <td className="px-4 py-4 text-gray-600 dark:text-gray-400 align-top">
+                                                    {isClassificationRow ? renderClassificationWithEmoji(row.edema) : (row.edema || <div className="flex justify-start"><StatusIndicator color={row.edemaStatus || 'none'} /></div>)}
+                                                </td>
+                                                <td className="px-4 py-4 text-gray-600 dark:text-gray-400 align-top">
+                                                    {isClassificationRow ? renderClassificationWithEmoji(row.atelectasis) : (row.atelectasis || <div className="flex justify-start"><StatusIndicator color={row.atelectasisStatus || 'none'} /></div>)}
+                                                </td>
+                                                <td className="px-4 py-4 text-gray-600 dark:text-gray-400 align-top">
+                                                    {isClassificationRow ? renderClassificationWithEmoji(row.pneumonia) : (row.pneumonia || <div className="flex justify-start"><StatusIndicator color={row.pneumoniaStatus || 'none'} /></div>)}
+                                                </td>
+                                                <td className="px-4 py-4 text-gray-600 dark:text-gray-400 align-top">
+                                                    {isClassificationRow ? renderClassificationWithEmoji(row.contusion) : (row.contusion || <div className="flex justify-start"><StatusIndicator color={row.contusionStatus || 'none'} /></div>)}
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
                                 </tbody>
                             </table>
                         </div>
@@ -178,7 +187,6 @@ const LungDonationReport: React.FC<LungDonationReportProps> = ({ donorData, setD
                                 <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
                                     {data.imagingAnalysis.map((item: any, index: number) => (
                                         <tr key={index}>
-                                            {/* FIX: Changed 'item.date' to 'item.dateTime' and formatted the ISO string for display. */}
                                             <td className="px-4 py-4 align-top text-gray-800 dark:text-gray-200"><span className="font-semibold">{item.study}</span><br/>{new Date(item.dateTime).toLocaleString()}</td>
                                             <td className="px-4 py-4 align-top whitespace-pre-wrap text-gray-600 dark:text-gray-400">{item.radiologistReport}</td>
                                             <td className="px-4 py-4 align-top text-gray-600 dark:text-gray-400">{item.aiVisionInterpretation}</td>
@@ -193,7 +201,7 @@ const LungDonationReport: React.FC<LungDonationReportProps> = ({ donorData, setD
 
                 <Card>
                     <Section title="SALT Assessment Findings">
-                        <p className="mb-4 text-gray-600 dark:text-gray-400">The SALT Assessment Classification is <span className="font-bold text-yellow-600 dark:text-yellow-400">YELLOW</span>, triggered by rule **YELLOW-2**.</p>
+                        <p className="mb-4 text-gray-600 dark:text-gray-400">The SALT Assessment Classification is <span className="font-bold text-orange-600 dark:text-orange-400">YELLOW</span>, triggered by rule **YELLOW-2**.</p>
                         <div className="overflow-x-auto border border-gray-200 dark:border-gray-700 rounded-lg">
                             <table className="min-w-full text-sm">
                                 <thead className="bg-gray-50 dark:bg-gray-700/50">

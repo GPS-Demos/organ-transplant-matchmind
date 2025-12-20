@@ -2,8 +2,8 @@ import React, { useState, useEffect } from 'react';
 import Card from '../Card';
 import Section from '../Section';
 import AiEditModal from '../AiEditModal';
-import { DonorData, Persona, ReportType } from '../../types';
-import { rewriteSection, generateReportSummary } from '../../utils/gemini';
+import { DonorData, Persona } from '../../types';
+import { rewriteSection } from '../../utils/gemini';
 import ConsultationActions from '../consultation/ConsultationActions';
 
 interface ManagementReportProps {
@@ -18,34 +18,8 @@ interface ManagementReportProps {
 
 const ManagementReport: React.FC<ManagementReportProps> = ({ donorData, setDonorData, setError, persona, onApplyChanges, onFinalizeConsultation, coordinatorNote }) => {
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [isRegenerating, setIsRegenerating] = useState(false);
     
     const data = donorData.management;
-
-    useEffect(() => {
-        // Only OPO coordinator should trigger auto-regeneration
-        if (persona === 'opo') {
-            const regenerateSummary = async () => {
-                setIsRegenerating(true);
-                try {
-                    setError(null);
-                    const newSummary = await generateReportSummary('management', donorData);
-                    setDonorData(prev => ({
-                        ...prev,
-                        management: { ...prev.management, executiveSummary: newSummary }
-                    }));
-                } catch (error) {
-                    console.error("Failed to regenerate summary", error);
-                    setError("Failed to automatically regenerate the management summary. The AI service may be temporarily unavailable.");
-                } finally {
-                    setIsRegenerating(false);
-                }
-            };
-            regenerateSummary();
-        }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [donorData.variables, persona]);
-
 
     const handleEditClick = () => {
         setIsModalOpen(true);
@@ -86,11 +60,6 @@ const ManagementReport: React.FC<ManagementReportProps> = ({ donorData, setDonor
                 <Card>
                     <Section title="Executive Summary and Recommended Orders">
                         <div className="relative group">
-                            {isRegenerating && (
-                                <div className="absolute inset-0 bg-white/80 dark:bg-gray-800/80 flex items-center justify-center rounded-md z-10">
-                                    <p className="text-gray-600 dark:text-gray-300 font-medium animate-pulse">Regenerating summary with new data...</p>
-                                </div>
-                            )}
                             <div className="border-l-4 border-blue-500 pl-4 mb-6">
                                 <p className="text-gray-600 dark:text-gray-300 leading-relaxed italic">{data.executiveSummary}</p>
                             </div>
@@ -106,27 +75,33 @@ const ManagementReport: React.FC<ManagementReportProps> = ({ donorData, setDonor
                         <div>
                             <h4 className="font-semibold text-lg mb-4 text-gray-700 dark:text-gray-300">Recommended Orders:</h4>
                             <div className="space-y-6">
-                                {data.recommendedOrders.map((order, index) => (
-                                    <div key={index}>
-                                        <h5 className="font-semibold text-md text-gray-700 dark:text-gray-300">{index + 1}. {order.title}</h5>
-                                        {order.rationale && <p className="text-sm text-gray-500 dark:text-gray-400 my-2"><span className="font-semibold">Rationale:</span> {order.rationale}</p>}
-                                        {order.items && (
-                                            <ul className="list-disc list-inside space-y-1 mt-2 text-gray-600 dark:text-gray-400">
-                                                {order.items.map((item, itemIndex) => <li key={itemIndex}>{item}</li>)}
-                                            </ul>
-                                        )}
-                                        {order.options && order.options.map((option, optionIndex) => (
-                                            <div key={optionIndex} className="mt-4 pl-4 border-l-2 border-gray-200 dark:border-gray-600">
-                                                <h6 className="font-semibold">{option.title}</h6>
-                                                <ul className="list-disc list-inside space-y-1 mt-2 text-gray-600 dark:text-gray-400">
-                                                    {option.settings && option.settings.map((setting, settingIndex) => (
-                                                        <li key={settingIndex}>
-                                                            <span className="font-semibold">{setting.label}:</span> {setting.value}
-                                                        </li>
-                                                    ))}
-                                                </ul>
+                                {(data.recommendedOrders || []).map((order) => (
+                                    <div key={order.priority}>
+                                        <h5 className="font-semibold text-md text-gray-700 dark:text-gray-300">{order.priority}. {order.title}</h5>
+                                        {order.recommendationParagraph && <p className="text-sm text-gray-500 dark:text-gray-400 my-2 whitespace-pre-wrap">{order.recommendationParagraph}</p>}
+                                        
+                                        {order.ventilatorOptionsTable && (
+                                            <div className="mt-4 overflow-x-auto border border-gray-200 dark:border-gray-700 rounded-lg">
+                                                <table className="min-w-full text-sm">
+                                                    <thead className="bg-gray-50 dark:bg-gray-700/50">
+                                                        <tr>
+                                                            {order.ventilatorOptionsTable.headers.map((header: string) => (
+                                                                <th key={header} className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">{header}</th>
+                                                            ))}
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
+                                                        {order.ventilatorOptionsTable.rows.map((row: any, rowIndex: number) => (
+                                                            <tr key={rowIndex}>
+                                                                <td className="px-4 py-3 font-medium text-gray-800 dark:text-gray-200">{row.Parameter}</td>
+                                                                <td className="px-4 py-3 text-gray-600 dark:text-gray-400">{row['Option 1']}</td>
+                                                                <td className="px-4 py-3 text-gray-600 dark:text-gray-400">{row['Option 2']}</td>
+                                                            </tr>
+                                                        ))}
+                                                    </tbody>
+                                                </table>
                                             </div>
-                                        ))}
+                                        )}
                                         {order.followUp && <p className="mt-2 text-gray-600 dark:text-gray-400"><span className="font-semibold">Follow-up:</span> {order.followUp}</p>}
                                     </div>
                                 ))}

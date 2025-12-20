@@ -13,10 +13,20 @@ interface KidneyDonationReportProps {
     persona: Persona;
 }
 
+const getClassificationColor = (classificationText: string) => {
+    if (!classificationText) return 'text-gray-800 dark:text-gray-200';
+    const lowerText = classificationText.toLowerCase();
+    if (lowerText.includes('ideal')) return 'text-green-600 dark:text-green-400';
+    if (lowerText.includes('extended')) return 'text-orange-600 dark:text-orange-400';
+    if (lowerText.includes('poor')) return 'text-red-600 dark:text-red-400';
+    return 'text-gray-800 dark:text-gray-200';
+};
+
 const KidneyDonationReport: React.FC<KidneyDonationReportProps> = ({ donorData, setDonorData, setError, persona }) => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     
     const { overview, riskAlgorithm } = donorData.kidney;
+    const { categories = [], totalScore, classification } = riskAlgorithm || {};
 
     const handleEditClick = () => {
         setIsModalOpen(true);
@@ -25,10 +35,16 @@ const KidneyDonationReport: React.FC<KidneyDonationReportProps> = ({ donorData, 
     const handleModalSubmit = async (instructions: string) => {
         try {
             setError(null);
-            const newContent = await rewriteSection(overview, instructions);
+            const newContent = await rewriteSection(overview.matchMindSummary, instructions);
             setDonorData(prevData => ({ 
                 ...prevData, 
-                kidney: { ...prevData.kidney, overview: newContent }
+                kidney: { 
+                     ...prevData.kidney, 
+                    overview: {
+                        ...prevData.kidney.overview,
+                        matchMindSummary: newContent
+                    }
+                }
             }));
         } catch (error) {
             console.error("Failed to update section:", error);
@@ -51,25 +67,29 @@ const KidneyDonationReport: React.FC<KidneyDonationReportProps> = ({ donorData, 
       </button>
     );
     
-    const groupedData: Record<string, RiskAlgorithmFinding[]> = riskAlgorithm.reduce((acc: Record<string, RiskAlgorithmFinding[]>, item: RiskAlgorithmFinding) => {
-        const key = item.category || 'TOTAL SCORE';
-        (acc[key] = acc[key] || []).push(item);
-        return acc;
-    }, {});
-    
     return (
         <>
             <div className="space-y-8">
                 <Card>
                     <Section title="Kidney Donation Overview">
-                        <h4 className="text-lg font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                            Classification: <span className="font-bold text-yellow-600 dark:text-yellow-400">EXTENDED</span>
-                        </h4>
-                        <div className="relative group">
-                            <div className="border-l-4 border-blue-500 pl-4 pr-8">
-                                <p className="text-gray-600 dark:text-gray-400 leading-relaxed">{overview}</p>
+                       <div className="space-y-6">
+                             <div className="relative group">
+                                <h4 className="text-lg font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                                    Kidney Donation Criteria Summary: <span className={`font-bold ${getClassificationColor(classification || '')}`}>{classification}</span>
+                                </h4>
+                                <div className="border-l-4 border-orange-500 pl-4 pr-8">
+                                    <p className="text-gray-600 dark:text-gray-400 leading-relaxed">{overview.matchMindSummary}</p>
+                                </div>
+                                {persona !== 'transplant_center' && <AiEditButton onClick={handleEditClick} />}
                             </div>
-                            {persona !== 'transplant_center' && <AiEditButton onClick={handleEditClick} />}
+                             <div className="relative group">
+                                <h4 className="text-lg font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                                    MatchMind AI Summary Classification: <span className={`font-bold ${getClassificationColor(overview.geminiSummary.classification)}`}>{overview.geminiSummary.classification}</span>
+                                </h4>
+                                <div className="border-l-4 border-blue-500 pl-4 pr-8">
+                                    <p className="text-gray-600 dark:text-gray-400 leading-relaxed">{overview.geminiSummary.details}</p>
+                                </div>
+                            </div>
                         </div>
                     </Section>
                 </Card>
@@ -88,41 +108,45 @@ const KidneyDonationReport: React.FC<KidneyDonationReportProps> = ({ donorData, 
                                     </tr>
                                 </thead>
                                <tbody className="bg-white dark:bg-gray-800">
-                                    {Object.entries(groupedData).map(([category, items]) => (
-                                        <React.Fragment key={category}>
-                                            {items.map((item, itemIndex) => (
-                                                <tr key={`${category}-${itemIndex}`} className="divide-x divide-gray-200 dark:divide-gray-700">
+                                    {categories.map((category) => (
+                                        <React.Fragment key={category.categoryName}>
+                                            {category.variables.map((variable, itemIndex) => (
+                                                <tr key={`${category.categoryName}-${itemIndex}`} className="divide-x divide-gray-200 dark:divide-gray-700">
                                                     {itemIndex === 0 && (
-                                                        <td className="px-4 py-4 font-bold text-gray-800 dark:text-gray-200 align-top bg-gray-50 dark:bg-gray-700/50" rowSpan={items.length}>
-                                                            {category}
+                                                        <td className="px-4 py-4 font-bold text-gray-800 dark:text-gray-200 align-top bg-gray-50 dark:bg-gray-700/50" rowSpan={category.variables.length + 1}>
+                                                            {category.categoryName}
                                                         </td>
                                                     )}
-                                                    {item.totalScore === undefined && (
-                                                        <>
-                                                            <td className="px-4 py-4 font-medium text-gray-700 dark:text-gray-300">{item.variable || 'Score'}</td>
-                                                            <td className="px-4 py-4 text-gray-600 dark:text-gray-400">{item.description || item.score}</td>
-                                                            <td className="px-4 py-4 text-center">
-                                                                <div className="flex justify-center">
-                                                                    <StatusIndicator color={item.colorForVariable || 'none'} />
-                                                                </div>
-                                                            </td>
-                                                        </>
-                                                    )}
-                                                    {item.totalScore !== undefined && (
-                                                         <td colSpan={3} className="px-4 py-4 font-bold text-lg text-right text-yellow-600 dark:text-yellow-400">{item.totalScore}</td>
-                                                    )}
+                                                    <td className="px-4 py-4 font-medium text-gray-700 dark:text-gray-300">{variable.variableName}</td>
+                                                    <td className="px-4 py-4 text-gray-600 dark:text-gray-400">{variable.description}</td>
+                                                    <td className="px-4 py-4 text-center">
+                                                        <div className="flex justify-center">
+                                                            {/* FIX: Cast variableColor to any after lowercasing to satisfy StatusColor type. */}
+                                                            <StatusIndicator color={(variable.variableColor?.toLowerCase() || 'none') as any} />
+                                                        </div>
+                                                    </td>
                                                     {itemIndex === 0 && (
-                                                        <td className="px-4 py-4 align-middle text-center bg-gray-50 dark:bg-gray-700/50" rowSpan={items.length}>
+                                                        <td className="px-4 py-4 align-middle text-center bg-gray-50 dark:bg-gray-700/50" rowSpan={category.variables.length + 1}>
                                                             <div className="flex justify-center">
-                                                                <StatusIndicator color={items[0].colorForCategory || 'none'} />
+                                                                <StatusIndicator color={category.categoryColor?.toLowerCase() as any || 'none'} />
                                                             </div>
                                                         </td>
                                                     )}
                                                 </tr>
                                             ))}
+                                            <tr className="divide-x divide-gray-200 dark:divide-gray-700 bg-gray-50 dark:bg-gray-700/50 font-semibold">
+                                                <td colSpan={2} className="px-4 py-2 text-right text-gray-600 dark:text-gray-300">Category Score</td>
+                                                <td className="px-4 py-2 text-gray-800 dark:text-gray-100">{category.categoryScore}</td>
+                                             </tr>
                                         </React.Fragment>
                                     ))}
                                 </tbody>
+                                <tfoot className="bg-gray-100 dark:bg-gray-900/50 font-bold">
+                                    <tr className="border-t-2 border-gray-300 dark:border-gray-600">
+                                        <td colSpan={3} className="px-4 py-3 text-right text-gray-700 dark:text-gray-200 uppercase">Total Score</td>
+                                        <td colSpan={2} className="px-4 py-3 text-center text-xl text-gray-900 dark:text-gray-100">{totalScore}</td>
+                                    </tr>
+                                </tfoot>
                             </table>
                         </div>
                     </Section>
@@ -132,8 +156,8 @@ const KidneyDonationReport: React.FC<KidneyDonationReportProps> = ({ donorData, 
               isOpen={isModalOpen}
               onClose={() => setIsModalOpen(false)}
               onSubmit={handleModalSubmit}
-              sectionTitle="Kidney Donation Overview"
-              originalText={overview}
+              sectionTitle="Kidney Donation Criteria Summary"
+              originalText={overview.matchMindSummary}
             />
         </>
     );

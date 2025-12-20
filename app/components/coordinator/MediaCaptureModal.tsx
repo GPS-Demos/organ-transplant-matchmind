@@ -104,9 +104,9 @@ const MediaCaptureModal: React.FC<MediaCaptureModalProps> = ({ mode, onClose, on
   
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-75" aria-modal="true" role="dialog">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl mx-4 transform transition-all">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl w-full max-w-2xl mx-4 transform transition-all">
         <div className="p-6">
-          <h3 className="text-xl font-semibold leading-6 text-slate-900">
+          <h3 className="text-xl font-semibold leading-6 text-slate-900 dark:text-slate-100">
             {mode === 'photo' ? 'Capture Photo' : 'Record Video'}
           </h3>
           <div className="mt-4 bg-black rounded-md overflow-hidden relative">
@@ -115,11 +115,11 @@ const MediaCaptureModal: React.FC<MediaCaptureModalProps> = ({ mode, onClose, on
             {isRecording && <div className="absolute top-4 right-4 h-4 w-4 bg-red-500 rounded-full animate-pulse"></div>}
           </div>
         </div>
-        <div className="bg-slate-50 px-6 py-4 flex justify-between items-center">
+        <div className="bg-slate-50 dark:bg-gray-900/70 px-6 py-4 flex justify-between items-center">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-md shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+            className="px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-gray-700 border border-slate-300 dark:border-gray-500 rounded-md shadow-sm hover:bg-slate-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
           >
             Cancel
           </button>

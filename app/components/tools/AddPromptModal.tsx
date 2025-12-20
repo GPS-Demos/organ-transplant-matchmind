@@ -4,7 +4,7 @@ export interface NewPromptData {
     key: string;
     title: string;
     description: string;
-    promptText: string;
+    prompt: string;
 }
 
 interface AddPromptModalProps {
@@ -18,7 +18,7 @@ const AddPromptModal: React.FC<AddPromptModalProps> = ({ isOpen, onClose, onSubm
     const [key, setKey] = useState('');
     const [title, setTitle] = useState('');
     const [description, setDescription] = useState('');
-    const [promptText, setPromptText] = useState('');
+    const [prompt, setPrompt] = useState('');
     const [keyError, setKeyError] = useState<string | null>(null);
 
     const handleKeyChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -39,7 +39,7 @@ const AddPromptModal: React.FC<AddPromptModalProps> = ({ isOpen, onClose, onSubm
         setKey('');
         setTitle('');
         setDescription('');
-        setPromptText('');
+        setPrompt('');
         setKeyError(null);
     };
 
@@ -50,16 +50,16 @@ const AddPromptModal: React.FC<AddPromptModalProps> = ({ isOpen, onClose, onSubm
     
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        if (keyError || !key || !title || !description || !promptText) {
+        if (keyError || !key || !title || !description || !prompt) {
             return;
         }
-        onSubmit({ key, title, description, promptText });
+        onSubmit({ key, title, description, prompt });
         resetForm();
     };
     
     if (!isOpen) return null;
 
-    const isSubmitDisabled = !!keyError || !key || !title || !description || !promptText;
+    const isSubmitDisabled = !!keyError || !key || !title || !description || !prompt;
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60" aria-modal="true" role="dialog">
@@ -124,8 +124,8 @@ const AddPromptModal: React.FC<AddPromptModalProps> = ({ isOpen, onClose, onSubm
                                 <textarea
                                     id="prompt-text"
                                     rows={8}
-                                    value={promptText}
-                                    onChange={(e) => setPromptText(e.target.value)}
+                                    value={prompt}
+                                    onChange={(e) => setPrompt(e.target.value)}
                                     className="mt-1 block w-full p-3 font-mono text-sm border border-slate-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm dark:bg-gray-900 dark:text-slate-100"
                                     placeholder="Enter the full prompt template text here..."
                                     required

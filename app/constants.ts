@@ -1,3 +1,4 @@
+// FIX: Removed circular import from './types'. The types are now correctly imported from the fixed types.ts file.
 import { ChecklistTier, Recipient, DonorData } from './types';
 
 // Mock data for the OPO Coordinator checklist
@@ -189,7 +190,6 @@ export const TRANSPLANT_CENTER_RECIPIENTS: Recipient[] = [
   { id: 'R012', name: 'Susan Taylor', age: 68, sex: 'F', bloodType: 'O-', height: 158, weight: 63, ptlc: 4.0, hasHlaData: true, hasSabData: true },
 ];
 
-// FIX: Add UNOS_MATCH_RUN_ORDER constant, which was missing and causing an import error.
 // Mock UNOS match run order. In a real system, this would be fetched from an API.
 export const UNOS_MATCH_RUN_ORDER: string[] = [
     'R001', 'R002', 'R003', 'R004', 'R005', 'R006', 'R007', 'R008', 'R009', 'R010', 'R011', 'R012'
@@ -254,17 +254,42 @@ export const DONOR_DATA_TEMPLATE: DonorData = {
         "saltAssessment": []
     },
     "heart": {
-        "overview": "",
-        "riskAlgorithm": []
+        "overview": {
+            "matchMindSummary": "",
+            "geminiSummary": { "classification": "", "details": "" }
+        },
+// FIX: Changed riskAlgorithm from an array to an object to match the RiskAlgorithmFindings type.
+        "riskAlgorithm": {
+            "totalScore": "",
+            "classification": "",
+            "categories": []
+        }
     },
     "kidney": {
-        "overview": "",
-        "riskAlgorithm": []
+        "overview": {
+            "matchMindSummary": "",
+            "geminiSummary": { "classification": "", "details": "" }
+        },
+// FIX: Changed riskAlgorithm from an array to an object to match the RiskAlgorithmFindings type.
+        "riskAlgorithm": {
+            "totalScore": "",
+            "classification": "",
+            "categories": []
+        }
     },
     "liver": {
-        "overview": "",
-        "riskAlgorithm": [],
-        "dynamicViability": []
+        "overview": {
+            "liverDonationOverview": "",
+            "geminiSummary": { "classification": "", "details": "" }
+        },
+// FIX: Changed riskAlgorithm from an array to an object to match the LiverRiskAlgorithmFindings type.
+        "riskAlgorithm": {
+            "totalStaticScore": 0,
+            "staticClassification": "",
+            "categories": []
+        },
+        "dynamicViability": [],
+        "classification": ""
     },
     "hla": {
         "classI": [],

@@ -1,3 +1,5 @@
+
+
 import React, { useState, useRef, useEffect } from 'react';
 
 // FIX: Add type definitions for the non-standard SpeechRecognition API

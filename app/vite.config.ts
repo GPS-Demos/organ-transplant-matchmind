@@ -1,8 +1,8 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  root: './app',
-  publicDir: '../public',
+  root: '.',
+  publicDir: './public',
   server: {
     port: 3000,
     open: true,
@@ -12,7 +12,7 @@ export default defineConfig({
     'process.env': {}
   },
   build: {
-    outDir: '../dist',
+    outDir: './dist',
     emptyOutDir: true,
     rollupOptions: {
       external: [

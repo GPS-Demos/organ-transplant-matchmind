@@ -47,39 +47,68 @@ export const DONOR_DATA_2025_22206: DonorData = {
     "management": {
         "executiveSummary": "This 39-year-old brain-dead donor is hemodynamically stable and presents a valuable opportunity for multi-organ donation. The most immediate area for optimization is pulmonary management, where adjustments to the ventilator settings can improve lung recruitment and normalize gas exchange. Hemodynamic and renal functions are currently stable but require vigilant monitoring and adherence to protocols to prevent deterioration. The following recommendations are prioritized to address the most active clinical needs first.",
         "alert": null,
+        // FIX: Restructured the recommendedOrders array to match the ManagementOrder type.
         "recommendedOrders": [
             {
+                "priority": 1,
                 "title": "1. Pulmonary Management",
-                "rationale": "The primary focus at this time should be on optimizing the donor's pulmonary status. The most recent P/F ratio is 302, which is good, but the chest imaging shows basilar atelectasis, and the pCO2 is mildly elevated at 46 mmHg. The current ventilator settings are using a low tidal volume and PEEP, which may be contributing to derecruitment. Our goal is to implement a lung-protective strategy that improves aeration of the lung bases and normalizes ventilation, which will increase the likelihood of successful lung transplantation. Below are two options to achieve this. Both aim to deliver a higher tidal volume (around 8 cc/kg of ideal body weight) and increase the PEEP to 8 cmH2O. Please select one of these strategies.",
-                "options": [
-                    {
-                        "title": "Option 1: Volume Control (VC-AC)",
-                        "settings": [
-                            { "label": "Mode", "value": "VC-AC" },
-                            { "label": "Tidal Volume", "value": "500 mL (~8.1 cc/kg IBW)" },
-                            { "label": "Respiratory Rate", "value": "18 bpm" },
-                            { "label": "PEEP", "value": "8 cmH₂O" },
-                            { "label": "FiO2", "value": "Start at 40%, titrate to keep SpO2 > 92%" },
-                            { "label": "Inspiratory Time / I:E Ratio", "value": "Set Inspiratory Time to 1.2 seconds" }
-                        ]
-                    },
-                    {
-                        "title": "Option 2: Pressure Control (PC-AC)",
-                        "settings": [
-                            { "label": "Mode", "value": "PC-AC" },
-                            { "label": "Tidal Volume", "value": "Target ~500 mL by adjusting Inspiratory Pressure" },
-                            { "label": "Respiratory Rate", "value": "18 bpm" },
-                            { "label": "PEEP", "value": "8 cmH₂O" },
-                            { "label": "FiO2", "value": "Start at 40%, titrate to keep SpO2 > 92%" },
-                            { "label": "Inspiratory Time / I:E Ratio", "value": "Set I:E Ratio to 1:2" }
-                        ]
-                    }
-                ],
+                "recommendationParagraph": "The primary focus at this time should be on optimizing the donor's pulmonary status. The most recent P/F ratio is 302, which is good, but the chest imaging shows basilar atelectasis, and the pCO2 is mildly elevated at 46 mmHg. The current ventilator settings are using a low tidal volume and PEEP, which may be contributing to derecruitment. Our goal is to implement a lung-protective strategy that improves aeration of the lung bases and normalizes ventilation, which will increase the likelihood of successful lung transplantation. Below are two options to achieve this. Both aim to deliver a higher tidal volume (around 8 cc/kg of ideal body weight) and increase the PEEP to 8 cmH2O. Please select one of these strategies.",
+                "ventilatorOptionsTable": {
+                    "headers": [
+                        "Parameter",
+                        "Option 1: Volume Control (VC-AC)",
+                        "Option 2: Pressure Control (PC-AC)"
+                    ],
+                    "rows": [
+                        {
+                            "Parameter": "Mode",
+                            "Option 1": "VC-AC",
+                            "Option 2": "PC-AC"
+                        },
+                        {
+                            "Parameter": "Tidal Volume",
+                            "Option 1": "500 mL (~8.1 cc/kg IBW)",
+                            "Option 2": "Target ~500 mL by adjusting Inspiratory Pressure"
+                        },
+                        {
+                            "Parameter": "Respiratory Rate",
+                            "Option 1": "18 bpm",
+                            "Option 2": "18 bpm"
+                        },
+                        {
+                            "Parameter": "PEEP",
+                            "Option 1": "8 cmH₂O",
+                            "Option 2": "8 cmH₂O"
+                        },
+                        {
+                            "Parameter": "FiO2",
+                            "Option 1": "Start at 40%, titrate to keep SpO2 > 92%",
+                            "Option 2": "Start at 40%, titrate to keep SpO2 > 92%"
+                        },
+                        {
+                            "Parameter": "Inspiratory Time / I:E Ratio",
+                            "Option 1": "Set Inspiratory Time to 1.2 seconds",
+                            "Option 2": "Set I:E Ratio to 1:2"
+                        }
+                    ]
+                },
                 "followUp": "After implementing one of these changes, the desired outcome is to see a pCO2 between 35-40 mmHg, a P/F ratio remaining >300, and peak airway pressures below 30 cmH2O. Please send a picture of the new ventilator settings and obtain a repeat ABG in 1-2 hours for re-assessment."
             },
-            { "title": "2. Hemodynamic Support", "items": ["The donor is currently hemodynamically stable with a MAP of 75 mmHg off all vasopressors, which is excellent. The primary goal here is maintenance. It is crucial to maintain a MAP consistently above 65 mmHg to ensure adequate perfusion to all organs, especially the kidneys and liver.", "Continue to manage fluid status with balanced crystalloids to a target CVP of 6-8 mmHg, being careful not to fluid overload, which could compromise the lungs.", "Regarding hormonal therapy, it is important to follow the specific OPO's internal protocols. The use of these therapies is not universally standardized due to limited evidence from large clinical trials. As a consideration, the protocol may include corticosteroids (e.g., Methylprednisolone 1000 mg IV).", "For refractory hypotension, T3 may be an option, but it's important to note a recent major clinical trial did not show a benefit in the number of hearts transplanted.", "An insulin infusion should be used to maintain tight glycemic control (80-150 mg/dL)."] },
-            { "title": "3. Renal & Electrolyte Management", "items": ["The donor's renal function is stable, with a creatinine of 1.3 mg/dL and no evidence of significant acute kidney injury. The main focus is continued monitoring and proactive management of potential complications of brain death.", "The most recent sodium is 149 mEq/L, which is slightly elevated. It is critical to monitor serum sodium every 4-6 hours.", "If the sodium level rises above 155 mEq/L, particularly with high urine output (>4 mL/kg/hr), this would be concerning for Diabetes Insipidus (DI), a common complication. If DI develops, the standard treatment is Desmopressin (DDAVP).", "Please continue to avoid all nephrotoxic medications."] },
-            { "title": "4. Antibiotic Management", "items": ["To minimize the risk of infection transmission and treat any potential brewing ventilator-associated pneumonia, it is recommended to continue the current regimen of broad-spectrum antibiotics (Vancomycin and Zosyn). This coverage is standard practice in donor management, and we will await culture results to see if therapy can be narrowed."] }
+            {
+                "priority": 2,
+                "title": "2. Hemodynamic Support",
+                "recommendationParagraph": "The donor is currently hemodynamically stable with a MAP of 75 mmHg off all vasopressors, which is excellent. The primary goal here is maintenance. It is crucial to maintain a MAP consistently above 65 mmHg to ensure adequate perfusion to all organs, especially the kidneys and liver.\n\nContinue to manage fluid status with balanced crystalloids to a target CVP of 6-8 mmHg, being careful not to fluid overload, which could compromise the lungs.\n\nRegarding hormonal therapy, it is important to follow the specific OPO's internal protocols. The use of these therapies is not universally standardized due to limited evidence from large clinical trials. As a consideration, the protocol may include corticosteroids (e.g., Methylprednisolone 1000 mg IV).\n\nFor refractory hypotension, T3 may be an option, but it's important to note a recent major clinical trial did not show a benefit in the number of hearts transplanted.\n\nAn insulin infusion should be used to maintain tight glycemic control (80-150 mg/dL)."
+            },
+            {
+                "priority": 3,
+                "title": "3. Renal & Electrolyte Management",
+                "recommendationParagraph": "The donor's renal function is stable, with a creatinine of 1.3 mg/dL and no evidence of significant acute kidney injury. The main focus is continued monitoring and proactive management of potential complications of brain death.\n\nThe most recent sodium is 149 mEq/L, which is slightly elevated. It is critical to monitor serum sodium every 4-6 hours.\n\nIf the sodium level rises above 155 mEq/L, particularly with high urine output (>4 mL/kg/hr), this would be concerning for Diabetes Insipidus (DI), a common complication. If DI develops, the standard treatment is Desmopressin (DDAVP).\n\nPlease continue to avoid all nephrotoxic medications."
+            },
+            {
+                "priority": 4,
+                "title": "4. Antibiotic Management",
+                "recommendationParagraph": "To minimize the risk of infection transmission and treat any potential brewing ventilator-associated pneumonia, it is recommended to continue the current regimen of broad-spectrum antibiotics (Vancomycin and Zosyn). This coverage is standard practice in donor management, and we will await culture results to see if therapy can be narrowed."
+            }
         ]
     },
     "variables": {
@@ -166,80 +195,223 @@ export const DONOR_DATA_2025_22206: DonorData = {
         ]
     },
     "heart": {
-        "overview": "The heart donor assessment results in a classification of Ideal Donor. The evaluation of age and interacting risk factors is favorable, with the donor's age of 39 and a low-risk CAD profile resulting in a score of 0. Cardiac function is also favorable; despite an initial severe depression of LVEF to 30-35% following the anoxic injury, function completely recovered to 60-65% on a subsequent echocardiogram, yielding a score of 0. The cardiac structure is non-ideal due to trace tricuspid regurgitation, scoring 1 point. Coronary anatomy is favorable, with a cardiac catheterization showing no significant coronary artery disease, scoring 0 points. There are no non-cardiac other factors of concern, resulting in a score of 0. The donor and recipient size matching is non-ideal based on an estimated recipient size, with a predicted heart mass ratio of 1.27, which scores 1 point. Overall, this organ profile is classified as an Ideal Donor. The primary favorable characteristics are the donor's young age, documented recovery to normal cardiac function, and normal coronary arteries, which are balanced against the minor non-ideal factors of trace valvular regurgitation and size matching.",
-        "riskAlgorithm": [
-            { "category": "AGE AND INTERACTING RISK FACTORS", "variable": "Donor Age", "description": "39 years old", "colorForVariable": "green", "colorForCategory": "green" },
-            { "category": "AGE AND INTERACTING RISK FACTORS", "variable": "Risk of CAD", "description": "High Risk (Hyperlipidemia, Morbid Obesity)", "colorForVariable": "yellow" },
-            { "category": "AGE AND INTERACTING RISK FACTORS", "variable": "Ischemic time", "description": "Assumed < 4 hours", "colorForVariable": "green" },
-            { "category": "AGE AND INTERACTING RISK FACTORS", "score": "0" },
-            { "category": "CARDIAC FUNCTION AND CORRELATES", "variable": "LVEF Current", "description": "60-65% (10/13/2025)", "colorForVariable": "green", "colorForCategory": "green" },
-            { "category": "CARDIAC FUNCTION AND CORRELATES", "variable": "Previous ECHO LVEF", "description": "30-35% (10/11/2025)", "colorForVariable": "yellow" },
-            { "category": "CARDIAC FUNCTION AND CORRELATES", "variable": "Wall motion abnormalities", "description": "None on final ECHO; initial global hypokinesis", "colorForVariable": "green" },
-            { "category": "CARDIAC FUNCTION AND CORRELATES", "score": "0" },
-            { "category": "CARDIAC STRUCTURE", "variable": "LVH", "description": "10 mm", "colorForVariable": "green", "colorForCategory": "green" },
-            { "category": "CARDIAC STRUCTURE", "variable": "Other variables", "description": "Trace tricuspid regurgitation", "colorForVariable": "yellow" },
-            { "category": "CARDIAC STRUCTURE", "score": "1" },
-            { "category": "CORONARY ANATOMY", "variable": "Other Variables", "description": "Normal coronaries per catheterization", "colorForVariable": "green", "colorForCategory": "green" },
-            { "category": "CORONARY ANATOMY", "score": "0" },
-            { "category": "NON CARDIAC OTHER FACTORS", "variable": "Variables", "description": "No variables with score >0", "colorForVariable": "green", "colorForCategory": "green" },
-            { "category": "NON CARDIAC OTHER FACTORS", "score": "0" },
-            { "category": "SIZE MATCHING", "variable": "Predicted Heart Mass Ratio", "description": "1.27 (Estimated Recipient)", "colorForVariable": "yellow", "colorForCategory": "green" },
-            { "category": "SIZE MATCHING", "variable": "Donor PHM", "description": "115.3 g", "colorForVariable": "green" },
-            { "category": "SIZE MATCHING", "variable": "Recipient PHM", "description": "90.9 g", "colorForVariable": "green" },
-            { "category": "SIZE MATCHING", "score": "1" },
-            { "category": "TOTAL SCORE", "totalScore": "2" }
-        ]
+        // FIX: Corrected data structure to match DonorData type.
+        "overview": {
+            "matchMindSummary": "The heart donor assessment results in a classification of Ideal Donor. The evaluation of age and interacting risk factors is favorable, with the donor's age of 39 and a low-risk CAD profile resulting in a score of 0. Cardiac function is also favorable; despite an initial severe depression of LVEF to 30-35% following the anoxic injury, function completely recovered to 60-65% on a subsequent echocardiogram, yielding a score of 0. The cardiac structure is non-ideal due to trace tricuspid regurgitation, scoring 1 point. Coronary anatomy is favorable, with a cardiac catheterization showing no significant coronary artery disease, scoring 0 points. There are no non-cardiac other factors of concern, resulting in a score of 0. The donor and recipient size matching is non-ideal based on an estimated recipient size, with a predicted heart mass ratio of 1.27, which scores 1 point. Overall, this organ profile is classified as an Ideal Donor. The primary favorable characteristics are the donor's young age, documented recovery to normal cardiac function, and normal coronary arteries, which are balanced against the minor non-ideal factors of trace valvular regurgitation and size matching.",
+            "geminiSummary": {
+                "classification": "Ideal Donor",
+                "details": "This is an ideal donor heart based on the donor's young age (39) and, most critically, the demonstrated complete recovery of cardiac function. Despite an initial severe global hypokinesis and an LVEF of 30-35% following the anoxic injury, a follow-up echocardiogram showed a remarkable recovery to a normal LVEF of 60-65% with no wall motion abnormalities. Furthermore, a cardiac catheterization confirmed normal coronary arteries, ruling out underlying ischemic disease. The primary risks considered were the initial cardiac stun and the donor's history of hyperlipidemia and morbid obesity. However, the functional recovery and clean anatomical assessment strongly mitigate these risks. Minor non-ideal factors include trace tricuspid regurgitation and a slight size mismatch, but these do not detract from the overall excellent quality of the organ."
+            }
+        },
+// FIX: Converted flat array into the nested object structure required by the RiskAlgorithmFindings type.
+        "riskAlgorithm": {
+            "totalScore": 2,
+            "classification": "Ideal Donor",
+            "categories": [
+                {
+                    "categoryName": "AGE AND INTERACTING RISK FACTORS",
+                    "categoryScore": "0",
+                    "categoryColor": "green",
+                    "variables": [
+                        { "variableName": "Donor Age", "description": "39 years old", "variableColor": "green" },
+                        { "variableName": "Risk of CAD", "description": "High Risk (Hyperlipidemia, Morbid Obesity)", "variableColor": "yellow" },
+                        { "variableName": "Ischemic time", "description": "Assumed < 4 hours", "variableColor": "green" }
+                    ]
+                },
+                {
+                    "categoryName": "CARDIAC FUNCTION AND CORRELATES",
+                    "categoryScore": "0",
+                    "categoryColor": "green",
+                    "variables": [
+                        { "variableName": "LVEF Current", "description": "60-65% (10/13/2025)", "variableColor": "green" },
+                        { "variableName": "Previous ECHO LVEF", "description": "30-35% (10/11/2025)", "variableColor": "yellow" },
+                        { "variableName": "Wall motion abnormalities", "description": "None on final ECHO; initial global hypokinesis", "variableColor": "green" }
+                    ]
+                },
+                {
+                    "categoryName": "CARDIAC STRUCTURE",
+                    "categoryScore": "1",
+                    "categoryColor": "green",
+                    "variables": [
+                        { "variableName": "LVH", "description": "10 mm", "variableColor": "green" },
+                        { "variableName": "Other variables", "description": "Trace tricuspid regurgitation", "variableColor": "yellow" }
+                    ]
+                },
+                {
+                    "categoryName": "CORONARY ANATOMY",
+                    "categoryScore": "0",
+                    "categoryColor": "green",
+                    "variables": [
+                        { "variableName": "Other Variables", "description": "Normal coronaries per catheterization", "variableColor": "green" }
+                    ]
+                },
+                {
+                    "categoryName": "NON CARDIAC OTHER FACTORS",
+                    "categoryScore": "0",
+                    "categoryColor": "green",
+                    "variables": [
+                        { "variableName": "Variables", "description": "No variables with score >0", "variableColor": "green" }
+                    ]
+                },
+                {
+                    "categoryName": "SIZE MATCHING",
+                    "categoryScore": "1",
+                    "categoryColor": "green",
+                    "variables": [
+                        { "variableName": "Predicted Heart Mass Ratio", "description": "1.27 (Estimated Recipient)", "variableColor": "yellow" },
+                        { "variableName": "Donor PHM", "description": "115.3 g", "variableColor": "green" },
+                        { "variableName": "Recipient PHM", "description": "90.9 g", "variableColor": "green" }
+                    ]
+                }
+            ]
+        }
     },
     "kidney": {
-        "overview": "The kidney donor assessment results in a classification of Ideal Donor. The evaluation of donor quality and baseline risk is favorable, with the donor's age of 39 and no history of hypertension or diabetes, contributing to a KDPI of 46%, which scores 1 point. The assessment of acute injury and terminal function is favorable, with a stable terminal serum creatinine of 1.3 mg/dL and no requirement for dialysis, resulting in a score of 0. The kidney structure and anatomy are favorable, with imaging showing unremarkable kidneys and no biopsy performed, which scores 0 points. Procurement and ischemia factors are also favorable, as this is a Donation after Brain Death (DBD) donor, scoring 0 points. There are no systemic or transmissible diseases identified that would increase risk, yielding a score of 0. Donor and recipient size matching is a non-ideal factor based on an estimated recipient, with a donor/recipient weight ratio of 1.7, scoring 2 points. Overall, this organ profile is classified as an Ideal Donor. The primary favorable characteristics are the donor's young age, low KDPI, and stable renal function, which are balanced against the non-ideal factor of the size mismatch with an estimated standard recipient.",
-        "riskAlgorithm": [
-            { "category": "DONOR QUALITY & BASELINE RISK", "variable": "Donor Age", "description": "39 years old", "colorForVariable": "green", "colorForCategory": "yellow" },
-            { "category": "DONOR QUALITY & BASELINE RISK", "variable": "Comorbidities", "description": "Hyperlipidemia, Morbid Obesity (BMI 41.19)", "colorForVariable": "green" },
-            { "category": "DONOR QUALITY & BASELINE RISK", "variable": "KDPI", "description": "46%", "colorForVariable": "yellow" },
-            { "category": "DONOR QUALITY & BASELINE RISK", "score": "1" },
-            { "category": "ACUTE INJURY & TERMINAL FUNCTION", "variable": "Terminal SCr", "description": "1.3 mg/dL (stable)", "colorForVariable": "green", "colorForCategory": "green" },
-            { "category": "ACUTE INJURY & TERMINAL FUNCTION", "variable": "Urine Output", "description": "Not explicitly documented but no concerns noted", "colorForVariable": "green" },
-            { "category": "ACUTE INJURY & TERMINAL FUNCTION", "variable": "Dialysis", "description": "No", "colorForVariable": "green" },
-            { "category": "ACUTE INJURY & TERMINAL FUNCTION", "score": "0" },
-            { "category": "KIDNEY STRUCTURE & ANATOMY", "variable": "Biopsy Glomerulosclerosis", "description": "Not Performed", "colorForVariable": "green", "colorForCategory": "green" },
-            { "category": "KIDNEY STRUCTURE & ANATOMY", "variable": "Biopsy IF/TA", "description": "Not Performed", "colorForVariable": "green" },
-            { "category": "KIDNEY STRUCTURE & ANATOMY", "variable": "Other variables", "description": "Kidneys unremarkable on CT", "colorForVariable": "green" },
-            { "category": "KIDNEY STRUCTURE & ANATOMY", "score": "0" },
-            { "category": "PROCUREMENT & ISCHEMIA", "variable": "Donor Type", "description": "DBD", "colorForVariable": "green", "colorForCategory": "green" },
-            { "category": "PROCUREMENT & ISCHEMIA", "variable": "Cold Ischemia Time", "description": "Assumed ≤ 24 hours", "colorForVariable": "green" },
-            { "category": "PROCUREMENT & ISCHEMIA", "score": "0" },
-            { "category": "SYSTEMIC & TRANSMISSIBLE DISEASE", "variable": "Variables", "description": "No variables with score >0", "colorForVariable": "green", "colorForCategory": "green" },
-            { "category": "SYSTEMIC & TRANSMISSIBLE DISEASE", "score": "0" },
-            { "category": "SIZE MATCHING", "variable": "Donor/Recipient Weight Ratio", "description": "1.70 (Estimated Recipient)", "colorForVariable": "yellow", "colorForCategory": "yellow" },
-            { "category": "SIZE MATCHING", "score": "2" },
-            { "category": "TOTAL SCORE", "totalScore": "3" }
-        ]
+        // FIX: Corrected data structure to match DonorData type.
+        "overview": {
+            "matchMindSummary": "The kidney donor assessment results in a classification of Ideal Donor. The evaluation of donor quality and baseline risk is favorable, with the donor's age of 39 and no history of hypertension or diabetes, contributing to a KDPI of 46%, which scores 1 point. The assessment of acute injury and terminal function is favorable, with a stable terminal serum creatinine of 1.3 mg/dL and no requirement for dialysis, resulting in a score of 0. The kidney structure and anatomy are favorable, with imaging showing unremarkable kidneys and no biopsy performed, which scores 0 points. Procurement and ischemia factors are also favorable, as this is a Donation after Brain Death (DBD) donor, scoring 0 points. There are no systemic or transmissible diseases identified that would increase risk, yielding a score of 0. Donor and recipient size matching is a non-ideal factor based on an estimated recipient, with a donor/recipient weight ratio of 1.7, scoring 2 points. Overall, this organ profile is classified as an Ideal Donor. The primary favorable characteristics are the donor's young age, low KDPI, and stable renal function, which are balanced against the non-ideal factor of the size mismatch with an estimated standard recipient.",
+            "geminiSummary": {
+                "classification": "Ideal Donor",
+                "details": "This is an ideal donor kidney profile, primarily driven by the donor's young age (39), low risk for chronic kidney disease (no history of hypertension or diabetes), and stable terminal renal function with a creatinine of 1.3 mg/dL. The calculated KDPI of 46% indicates a long expected graft survival. The main consideration for this organ is the donor's morbid obesity (BMI 41.19), which is a factor in the KDPI calculation but does not appear to have impacted baseline renal function. A potential size mismatch with a standard recipient is noted but is generally manageable. The kidneys were unremarkable on CT imaging, and as a DBD donor, procurement and ischemia risks are minimized. Overall, the strong baseline characteristics make this an ideal organ."
+            }
+        },
+// FIX: Converted flat array into the nested object structure required by the RiskAlgorithmFindings type.
+        "riskAlgorithm": {
+            "totalScore": 3,
+            "classification": "Ideal Donor",
+            "categories": [
+                {
+                    "categoryName": "DONOR QUALITY & BASELINE RISK",
+                    "categoryScore": "1",
+                    "categoryColor": "yellow",
+                    "variables": [
+                        { "variableName": "Donor Age", "description": "39 years old", "variableColor": "green" },
+                        { "variableName": "Comorbidities", "description": "Hyperlipidemia, Morbid Obesity (BMI 41.19)", "variableColor": "green" },
+                        { "variableName": "KDPI", "description": "46%", "variableColor": "yellow" }
+                    ]
+                },
+                {
+                    "categoryName": "ACUTE INJURY & TERMINAL FUNCTION",
+                    "categoryScore": "0",
+                    "categoryColor": "green",
+                    "variables": [
+                        { "variableName": "Terminal SCr", "description": "1.3 mg/dL (stable)", "variableColor": "green" },
+                        { "variableName": "Urine Output", "description": "Not explicitly documented but no concerns noted", "variableColor": "green" },
+                        { "variableName": "Dialysis", "description": "No", "variableColor": "green" }
+                    ]
+                },
+                {
+                    "categoryName": "KIDNEY STRUCTURE & ANATOMY",
+                    "categoryScore": "0",
+                    "categoryColor": "green",
+                    "variables": [
+                        { "variableName": "Biopsy Glomerulosclerosis", "description": "Not Performed", "variableColor": "green" },
+                        { "variableName": "Biopsy IF/TA", "description": "Not Performed", "variableColor": "green" },
+                        { "variableName": "Other variables", "description": "Kidneys unremarkable on CT", "variableColor": "green" }
+                    ]
+                },
+                {
+                    "categoryName": "PROCUREMENT & ISCHEMIA",
+                    "categoryScore": "0",
+                    "categoryColor": "green",
+                    "variables": [
+                        { "variableName": "Donor Type", "description": "DBD", "variableColor": "green" },
+                        { "variableName": "Cold Ischemia Time", "description": "Assumed ≤ 24 hours", "variableColor": "green" }
+                    ]
+                },
+                {
+                    "categoryName": "SYSTEMIC & TRANSMISSIBLE DISEASE",
+                    "categoryScore": "0",
+                    "categoryColor": "green",
+                    "variables": [
+                        { "variableName": "Variables", "description": "No variables with score >0", "variableColor": "green" }
+                    ]
+                },
+                {
+                    "categoryName": "SIZE MATCHING",
+                    "categoryScore": "2",
+                    "categoryColor": "yellow",
+                    "variables": [
+                        { "variableName": "Donor/Recipient Weight Ratio", "description": "1.70 (Estimated Recipient)", "variableColor": "yellow" }
+                    ]
+                }
+            ]
+        }
     },
     "liver": {
-        "overview": "The Total Static Score is 3, resulting in a classification of Ideal Donor. The evaluation of donor quality and baseline risk is non-ideal due to a BMI over 35, contributing 1 point. The assessment of terminal liver function is non-ideal, with admission liver enzymes greater than 3 times the upper limit of normal that showed a downward trend, scoring 2 points. The assessment of liver structure is favorable as no biopsy was performed and there were no adverse findings on imaging, resulting in a score of 0. Procurement and ischemia factors are favorable for this Donation after Brain Death (DBD) donor, scoring 0 points. There are no systemic or transmissible diseases of concern, yielding a score of 0. Size matching is favorable, scoring 0 points. As the total static score is less than 4, machine perfusion was not required. Overall, this organ profile is classified as an Ideal Donor. The primary favorable characteristics are the donor's young age and absence of major comorbidities, which are balanced against the non-ideal factors of morbid obesity and a significant but resolving transaminitis from the initial anoxic injury.",
-        "riskAlgorithm": [
-            { "category": "DONOR QUALITY & BASELINE RISK", "variable": "Donor Age & Type", "description": "39 (DBD)", "colorForVariable": "green", "colorForCategory": "yellow" },
-            { "category": "DONOR QUALITY & BASELINE RISK", "variable": "D-MELD Score", "description": "780", "colorForVariable": "green" },
-            { "category": "DONOR QUALITY & BASELINE RISK", "variable": "DRI", "description": "N/A", "colorForVariable": "none" },
-            { "category": "DONOR QUALITY & BASELINE RISK", "variable": "Comorbidities", "description": "BMI > 35", "colorForVariable": "yellow" },
-            { "category": "DONOR QUALITY & BASELINE RISK", "score": "1" },
-            { "category": "TERMINAL LIVER FUNCTION & STABILITY", "variable": "AST/ALT", "description": "Initial >6x ULN, with downward trend", "colorForVariable": "yellow", "colorForCategory": "yellow" },
-            { "category": "TERMINAL LIVER FUNCTION & STABILITY", "variable": "Total Bilirubin", "description": "< 2 mg/dL", "colorForVariable": "green" },
-            { "category": "TERMINAL LIVER FUNCTION & STABILITY", "variable": "Hemodynamics", "description": "Stable with minimal/no pressors", "colorForVariable": "green" },
-            { "category": "TERMINAL LIVER FUNCTION & STABILITY", "score": "2" },
-            { "category": "LIVER STRUCTURE & HISTOLOGY", "variable": "Macrosteatosis", "description": "Not Assessed", "colorForVariable": "green", "colorForCategory": "green" },
-            { "category": "LIVER STRUCTURE & HISTOLOGY", "variable": "Fibrosis/Cholestasis", "description": "Not Assessed", "colorForVariable": "green" },
-            { "category": "LIVER STRUCTURE & HISTOLOGY", "score": "0" },
-            { "category": "PROCUREMENT & ISCHEMIA", "variable": "Donor Type / DWIT", "description": "DBD", "colorForVariable": "green", "colorForCategory": "green" },
-            { "category": "PROCUREMENT & ISCHEMIA", "variable": "Cold Ischemia Time", "description": "Assumed < 8 hours", "colorForVariable": "green" },
-            { "category": "PROCUREMENT & ISCHEMIA", "score": "0" },
-            { "category": "SYSTEMIC & TRANSMISSIBLE DISEASE", "variable": "Variables", "description": "No active infections or high-risk serologies", "colorForVariable": "green", "colorForCategory": "green" },
-            { "category": "SYSTEMIC & TRANSMISSIBLE DISEASE", "score": "0" },
-            { "category": "SIZE MATCHING", "variable": "GRWR", "description": "N/A (Recipient Info Unavailable)", "colorForVariable": "green", "colorForCategory": "green" },
-            { "category": "SIZE MATCHING", "score": "0" },
-            { "category": "TOTAL SCORE", "totalScore": "3 (Ideal Donor)" }
-        ],
-        "dynamicViability": [{ "status": "Not Required", "lactate": "N/A", "ph": "N/A", "bile": "N/A", "outcome": "PASS" }]
+        // FIX: Corrected data structure to match DonorData type.
+        "overview": {
+            "liverDonationOverview": "The Total Static Score is 3, resulting in a classification of Ideal Donor. The evaluation of donor quality and baseline risk is non-ideal due to a BMI over 35, contributing 1 point. The assessment of terminal liver function is non-ideal, with admission liver enzymes greater than 3 times the upper limit of normal that showed a downward trend, scoring 2 points. The assessment of liver structure is favorable as no biopsy was performed and there were no adverse findings on imaging, resulting in a score of 0. Procurement and ischemia factors are favorable for this Donation after Brain Death (DBD) donor, scoring 0 points. There are no systemic or transmissible diseases of concern, yielding a score of 0. Size matching is favorable, scoring 0 points. As the total static score is less than 4, machine perfusion was not required. Overall, this organ profile is classified as an Ideal Donor. The primary favorable characteristics are the donor's young age and absence of major comorbidities, which are balanced against the non-ideal factors of morbid obesity and a significant but resolving transaminitis from the initial anoxic injury.",
+            "geminiSummary": {
+                "classification": "Ideal Donor",
+                "details": "This is an ideal donor liver despite a significant initial insult. The primary risk factor was the severe transaminitis (AST/ALT >6x ULN) noted on admission, which was secondary to the anoxic injury. However, liver enzymes showed a rapid and significant downward trend, indicating excellent recovery and hepatic resilience. The donor's young age (39) and lack of major comorbidities like diabetes contribute positively. The main non-ideal factor is morbid obesity (BMI > 35), which can be associated with steatosis, though no adverse findings were noted on imaging. As the total static risk score is low and this is a DBD donor, the organ is considered to have a high probability of excellent post-transplant function. The initial injury has resolved, presenting a high-quality organ."
+            }
+        },
+// FIX: Converted flat array into the nested object structure expected by the LiverDonationReport component.
+        "riskAlgorithm": {
+            "totalStaticScore": 3,
+            "staticClassification": "Ideal Donor",
+            "categories": [
+                {
+                    "categoryName": "DONOR QUALITY & BASELINE RISK",
+                    "categoryScore": "1",
+                    "categoryColor": "yellow",
+                    "variables": [
+                        { "variableName": "Donor Age & Type", "description": "39 (DBD)", "variableColor": "green" },
+                        { "variableName": "D-MELD Score", "description": "780", "variableColor": "green" },
+                        { "variableName": "DRI", "description": "N/A", "variableColor": "none" },
+                        { "variableName": "Comorbidities", "description": "BMI > 35", "variableColor": "yellow" }
+                    ]
+                },
+                {
+                    "categoryName": "TERMINAL LIVER FUNCTION & STABILITY",
+                    "categoryScore": "2",
+                    "categoryColor": "yellow",
+                    "variables": [
+                        { "variableName": "AST/ALT", "description": "Initial >6x ULN, with downward trend", "variableColor": "yellow" },
+                        { "variableName": "Total Bilirubin", "description": "< 2 mg/dL", "variableColor": "green" },
+                        { "variableName": "Hemodynamics", "description": "Stable with minimal/no pressors", "variableColor": "green" }
+                    ]
+                },
+                {
+                    "categoryName": "LIVER STRUCTURE & HISTOLOGY",
+                    "categoryScore": "0",
+                    "categoryColor": "green",
+                    "variables": [
+                        { "variableName": "Macrosteatosis", "description": "Not Assessed", "variableColor": "green" },
+                        { "variableName": "Fibrosis/Cholestasis", "description": "Not Assessed", "variableColor": "green" }
+                    ]
+                },
+                {
+                    "categoryName": "PROCUREMENT & ISCHEMIA",
+                    "categoryScore": "0",
+                    "categoryColor": "green",
+                    "variables": [
+                        { "variableName": "Donor Type / DWIT", "description": "DBD", "variableColor": "green" },
+                        { "variableName": "Cold Ischemia Time", "description": "Assumed < 8 hours", "variableColor": "green" }
+                    ]
+                },
+                {
+                    "categoryName": "SYSTEMIC & TRANSMISSIBLE DISEASE",
+                    "categoryScore": "0",
+                    "categoryColor": "green",
+                    "variables": [
+                        { "variableName": "Variables", "description": "No active infections or high-risk serologies", "variableColor": "green" }
+                    ]
+                },
+                {
+                    "categoryName": "SIZE MATCHING",
+                    "categoryScore": "0",
+                    "categoryColor": "green",
+                    "variables": [
+                        { "variableName": "GRWR", "description": "N/A (Recipient Info Unavailable)", "variableColor": "green" }
+                    ]
+                }
+            ]
+        },
+        "dynamicViability": [{ "status": "Not Required", "lactate": "N/A", "ph": "N/A", "bile": "N/A", "outcome": "PASS" }],
+// FIX: Added missing 'classification' property to the liver object.
+        "classification": "Ideal Donor"
     },
     "hla": {
         "classI": [{ "locus": "A", "allele1": "24", "allele2": "33" }, { "locus": "B", "allele1": "65", "allele2": "35" }, { "locus": "BW4", "allele1": "Negative", "allele2": "" }, { "locus": "BW6", "allele1": "Positive", "allele2": "" }],

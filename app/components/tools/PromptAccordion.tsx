@@ -3,14 +3,14 @@ import React, { useState } from 'react';
 interface PromptAccordionProps {
     title: string;
     description: string;
-    promptText: string;
+    prompt: string;
     onSave: (newText: string) => void;
 }
 
-const PromptAccordion: React.FC<PromptAccordionProps> = ({ title, description, promptText, onSave }) => {
+const PromptAccordion: React.FC<PromptAccordionProps> = ({ title, description, prompt, onSave }) => {
     const [isOpen, setIsOpen] = useState(false);
     const [isEditing, setIsEditing] = useState(false);
-    const [editedText, setEditedText] = useState(promptText);
+    const [editedText, setEditedText] = useState(prompt);
 
     const handleSave = () => {
         onSave(editedText);
@@ -18,7 +18,7 @@ const PromptAccordion: React.FC<PromptAccordionProps> = ({ title, description, p
     };
 
     const handleCancel = () => {
-        setEditedText(promptText);
+        setEditedText(prompt);
         setIsEditing(false);
     };
 
@@ -87,7 +87,7 @@ const PromptAccordion: React.FC<PromptAccordionProps> = ({ title, description, p
                         />
                     ) : (
                         <pre className="text-sm text-gray-600 dark:text-gray-300 bg-gray-100 dark:bg-gray-900 p-4 rounded-md overflow-x-auto whitespace-pre-wrap">
-                            <code>{promptText}</code>
+                            <code>{prompt}</code>
                         </pre>
                     )}
                 </div>

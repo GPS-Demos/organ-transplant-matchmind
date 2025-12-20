@@ -100,6 +100,11 @@ const getMicrobiologyStatus = (test: string, result: string): ValueStatus => {
     }
 
     // If we are here, it's a positive result. Now let's classify it.
+    // FIX: Add a check for 'test' to prevent crash if it's undefined from the AI.
+    if (!test) {
+        // If the test name is missing, we can't classify it, so treat it as a warning.
+        return 'warning';
+    }
     const lowerTest = test.toLowerCase();
 
     // Critical positives

@@ -121,14 +121,14 @@ const ScreenCaptureModal: React.FC<ScreenCaptureModalProps> = ({ mode, onClose, 
   
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-75" aria-modal="true" role="dialog">
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-4xl mx-4 transform transition-all">
+      <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl w-full max-w-4xl mx-4 transform transition-all">
         <div className="p-6">
-          <h3 className="text-xl font-semibold leading-6 text-slate-900">
+          <h3 className="text-xl font-semibold leading-6 text-slate-900 dark:text-slate-100">
             {mode === 'photo' ? 'Take Screenshot' : 'Record Screen'}
           </h3>
           {error && (
-            <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-md text-center">
-                <p className="text-sm text-red-700">{error}</p>
+            <div className="mt-4 p-3 bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-500/50 rounded-md text-center">
+                <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
             </div>
           )}
           <div className="mt-4 bg-black rounded-md overflow-hidden relative border">
@@ -141,15 +141,15 @@ const ScreenCaptureModal: React.FC<ScreenCaptureModalProps> = ({ mode, onClose, 
                 </div>
             )}
           </div>
-           <p className="text-xs text-slate-500 mt-2 text-center">
+           <p className="text-xs text-slate-500 dark:text-slate-400 mt-2 text-center">
              {error ? 'Please resolve the issue and try again.' : 'Your selected screen or window is being previewed above. Use the buttons below to capture.'}
             </p>
         </div>
-        <div className="bg-slate-50 px-6 py-4 flex justify-between items-center">
+        <div className="bg-slate-50 dark:bg-gray-900/70 px-6 py-4 flex justify-between items-center">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-md shadow-sm hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+            className="px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-gray-700 border border-slate-300 dark:border-gray-500 rounded-md shadow-sm hover:bg-slate-50 dark:hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
           >
             Cancel
           </button>

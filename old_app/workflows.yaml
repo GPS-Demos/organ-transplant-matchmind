@@ -1,0 +1,84 @@
+# This workflow defines the sequence of AI calls to generate a full donor report.
+# The `runWorkflow` engine in `utils/gemini.ts` will execute these steps in order.
+
+donor_report_workflow:
+  title: "Full Donor Report Generation Workflow"
+  description: "A 6-step workflow that analyzes donor data by organ system, generates a management plan, and assembles a final report."
+  steps:
+    - name: "Lung Analysis"
+      prompt_key: "step_1_lung_analysis" # Corresponds to a prompt in prompts.yaml
+      inputs:
+        - key: "donorData" # The placeholder in the prompt
+          source: "initial_data" # Comes from the initial data passed to the workflow
+          source_key: "donorData" # The key in that initial data object
+      output_key: "lung_json" # The result of this step will be saved with this key
+
+    - name: "Heart Analysis"
+      prompt_key: "step_2_heart_analysis"
+      inputs:
+        - key: "donorData"
+          source: "initial_data"
+          source_key: "donorData"
+      output_key: "heart_json"
+
+    - name: "Kidney Analysis"
+      prompt_key: "step_3_kidney_analysis"
+      inputs:
+        - key: "donorData"
+          source: "initial_data"
+          source_key: "donorData"
+      output_key: "kidney_json"
+
+    - name: "Liver Analysis"
+      prompt_key: "step_4_liver_analysis"
+      inputs:
+        - key: "donorData"
+          source: "initial_data"
+          source_key: "donorData"
+      output_key: "liver_json"
+
+    - name: "Donor Management Plan Generation"
+      prompt_key: "step_5_donor_management"
+      inputs:
+        - key: "donorData"
+          source: "initial_data"
+          source_key: "donorData"
+        - key: "coordinatorNote"
+          source: "initial_data"
+          source_key: "coordinatorNote"
+        - key: "lungAnalysis"
+          source: "previous_step"
+          source_key: "lung_json"
+        - key: "heartAnalysis"
+          source: "previous_step"
+          source_key: "heart_json"
+        - key: "kidneyAnalysis"
+          source: "previous_step"
+          source_key: "kidney_json"
+        - key: "liverAnalysis"
+          source: "previous_step"
+          source_key: "liver_json"
+      output_key: "management_plan_json"
+
+    - name: "Final Report Assembly"
+      prompt_key: "step_6_report_assembly"
+      inputs:
+        - key: "donorData"
+          source: "initial_data"
+          source_key: "donorData"
+        - key: "lungAnalysis"
+          source: "previous_step"
+          source_key: "lung_json"
+        - key: "heartAnalysis"
+          source: "previous_step"
+          source_key: "heart_json"
+        - key: "kidneyAnalysis"
+          source: "previous_step"
+          source_key: "kidney_json"
+        - key: "liverAnalysis"
+          source: "previous_step"
+          source_key: "liver_json"
+        - key: "managementPlan"
+          source: "previous_step"
+          source_key: "management_plan_json"
+      output_key: "final_report_json"

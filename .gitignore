@@ -7,8 +7,8 @@
 *.env
 
 # Sensitive data
-inputs/
-prompts/
+# inputs/
+# prompts/
 
 # Dependencies
 node_modules/

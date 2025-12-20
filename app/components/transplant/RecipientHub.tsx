@@ -35,10 +35,10 @@ const RecipientListItem: React.FC<{
     return (
         <tr
             onClick={() => onToggle(recipient.id)}
-            className={`border-b border-gray-200 last:border-b-0 cursor-pointer ${isSelected ? 'bg-blue-50' : 'bg-white hover:bg-gray-50'}`}
+            className={`border-b border-gray-200 dark:border-gray-700 last:border-b-0 cursor-pointer ${isSelected ? 'bg-blue-50 dark:bg-blue-900/30' : 'bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700/50'}`}
         >
             <td className="px-4 py-3">
-                 <div className={`w-5 h-5 rounded flex items-center justify-center ${isSelected ? 'bg-blue-600' : 'bg-gray-700'}`}>
+                 <div className={`w-5 h-5 rounded flex items-center justify-center ${isSelected ? 'bg-blue-600' : 'bg-gray-300 dark:bg-gray-500'}`}>
                     {isSelected && (
                         <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
                             <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
@@ -52,17 +52,17 @@ const RecipientListItem: React.FC<{
                     className="sr-only"
                 />
             </td>
-            <td className="px-4 py-3 font-medium text-gray-900">{recipient.name}</td>
-            <td className="px-4 py-3 text-gray-600">{recipient.age}</td>
-            <td className="px-4 py-3 text-gray-600">{recipient.sex}</td>
-            <td className="px-4 py-3 text-gray-600">{recipient.bloodType}</td>
-            <td className="px-4 py-3 text-gray-600">{recipient.height} cm / {recipient.weight} kg</td>
-            <td className="px-4 py-3 text-gray-600">{recipient.ptlc.toFixed(1)} L</td>
+            <td className="px-4 py-3 font-medium text-gray-900 dark:text-gray-100">{recipient.name}</td>
+            <td className="px-4 py-3 text-gray-600 dark:text-gray-400">{recipient.age}</td>
+            <td className="px-4 py-3 text-gray-600 dark:text-gray-400">{recipient.sex}</td>
+            <td className="px-4 py-3 text-gray-600 dark:text-gray-400">{recipient.bloodType}</td>
+            <td className="px-4 py-3 text-gray-600 dark:text-gray-400">{recipient.height} cm / {recipient.weight} kg</td>
+            <td className="px-4 py-3 text-gray-600 dark:text-gray-400">{recipient.ptlc.toFixed(1)} L</td>
             <td className="px-4 py-3 text-center">
-                <HlaIcon className={`h-6 w-6 mx-auto ${!recipient.hasHlaData ? 'opacity-20' : 'text-purple-600'}`} />
+                <HlaIcon className={`h-6 w-6 mx-auto ${!recipient.hasHlaData ? 'opacity-20' : 'text-purple-600 dark:text-purple-400'}`} />
             </td>
             <td className="px-4 py-3 text-center">
-                <SabIcon className={`h-6 w-6 mx-auto ${!recipient.hasSabData ? 'opacity-20' : 'text-teal-600'}`} />
+                <SabIcon className={`h-6 w-6 mx-auto ${!recipient.hasSabData ? 'opacity-20' : 'text-teal-600 dark:text-teal-400'}`} />
             </td>
         </tr>
     );
@@ -126,11 +126,11 @@ const RecipientHub: React.FC<RecipientHubProps> = ({ onRunMatch, donorData }) =>
     };
     
     const HeaderInfo = () => (
-        <div className="text-center mb-6 pb-4 border-b border-gray-200">
-            <span className="text-sm font-medium text-gray-500">Donor ID: </span>
-            <span className="text-sm font-semibold text-gray-800 mr-4">{donorData.summary.donorId}</span>
-            <span className="text-sm font-medium text-gray-500">Match Run: </span>
-            <span className="text-sm font-semibold text-gray-800">{donorData.summary.matchId}</span>
+        <div className="text-center mb-6 pb-4 border-b border-gray-200 dark:border-gray-700">
+            <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Donor ID: </span>
+            <span className="text-sm font-semibold text-gray-800 dark:text-gray-200 mr-4">{donorData.summary.donorId}</span>
+            <span className="text-sm font-medium text-gray-500 dark:text-gray-400">Match Run: </span>
+            <span className="text-sm font-semibold text-gray-800 dark:text-gray-200">{donorData.summary.matchId}</span>
         </div>
     );
     
@@ -139,27 +139,27 @@ const RecipientHub: React.FC<RecipientHubProps> = ({ onRunMatch, donorData }) =>
             <Section title="Load Recipient List">
                 <HeaderInfo />
                 <div className="text-center max-w-2xl mx-auto py-8">
-                    <p className="text-gray-600 mb-8">
+                    <p className="text-gray-600 dark:text-gray-300 mb-8">
                         To begin the matching process, please load your center's active transplant list. You can sync directly with your cloud database or upload a file manually.
                     </p>
                     <div className="space-y-4 sm:space-y-0 sm:grid sm:grid-cols-2 sm:gap-6">
                         <button
                             type="button"
                             onClick={onSync}
-                            className="w-full h-full p-6 text-center border rounded-lg shadow-sm transition-all duration-200 flex flex-col items-center justify-center space-y-4 border-gray-200 bg-white hover:border-blue-500 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                            className="w-full h-full p-6 text-center border rounded-lg shadow-sm transition-all duration-200 flex flex-col items-center justify-center space-y-4 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:border-blue-500 dark:hover:border-blue-500 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
                         >
                             <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1}><path strokeLinecap="round" strokeLinejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" /></svg>
-                            <span className="font-semibold text-gray-800">Sync with Cloud</span>
-                            <span className="text-sm text-gray-500">Recommended for live data</span>
+                            <span className="font-semibold text-gray-800 dark:text-gray-200">Sync with Cloud</span>
+                            <span className="text-sm text-gray-500 dark:text-gray-400">Recommended for live data</span>
                         </button>
                         <button
                             type="button"
                             onClick={onSync}
-                            className="w-full h-full p-6 text-center border rounded-lg shadow-sm transition-all duration-200 flex flex-col items-center justify-center space-y-4 border-gray-200 bg-white hover:border-blue-500 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                            className="w-full h-full p-6 text-center border rounded-lg shadow-sm transition-all duration-200 flex flex-col items-center justify-center space-y-4 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:border-blue-500 dark:hover:border-blue-500 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
                         >
                              <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1}><path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
-                            <span className="font-semibold text-gray-800">Manual Upload List</span>
-                            <span className="text-sm text-gray-500">Supports .csv, .xls</span>
+                            <span className="font-semibold text-gray-800 dark:text-gray-200">Manual Upload List</span>
+                            <span className="text-sm text-gray-500 dark:text-gray-400">Supports .csv, .xls</span>
                         </button>
                     </div>
                 </div>
@@ -176,8 +176,8 @@ const RecipientHub: React.FC<RecipientHubProps> = ({ onRunMatch, donorData }) =>
                         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                     </svg>
-                    <p className="mt-4 text-slate-600 font-medium">Syncing with Transplant Center database...</p>
-                    <p className="mt-2 text-sm text-slate-500">Please wait while we securely retrieve the active recipient list.</p>
+                    <p className="mt-4 text-slate-600 dark:text-slate-300 font-medium">Syncing with Transplant Center database...</p>
+                    <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">Please wait while we securely retrieve the active recipient list.</p>
                 </div>
             </Section>
         </Card>
@@ -194,19 +194,19 @@ const RecipientHub: React.FC<RecipientHubProps> = ({ onRunMatch, donorData }) =>
         <Card>
             <Section title="Select Recipients for Matching">
                  <HeaderInfo />
-                 <p className="text-gray-500 mb-6">
+                 <p className="text-gray-500 dark:text-gray-400 mb-6">
                     Your recipient list has been loaded in the official UNOS match run order. Please select the candidates you wish to evaluate.
                 </p>
 
                 <div className="flex items-center justify-between mb-4">
-                    <p className="text-sm font-semibold text-gray-700">
+                    <p className="text-sm font-semibold text-gray-700 dark:text-gray-300">
                         {selectedRecipientIds.size} of {sortedRecipients.length} recipients selected
                     </p>
                     <div className="flex items-center space-x-4">
                         <button
                             type="button"
                             onClick={handleSelectTop10}
-                            className="text-sm font-medium text-blue-600 hover:text-blue-800"
+                            className="text-sm font-medium text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
                             title="Select the first 10 recipients"
                         >
                             Select Top 10
@@ -214,27 +214,27 @@ const RecipientHub: React.FC<RecipientHubProps> = ({ onRunMatch, donorData }) =>
                         <button
                             type="button"
                             onClick={handleSelectAll}
-                            className="text-sm font-medium text-blue-600 hover:text-blue-800"
+                            className="text-sm font-medium text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
                         >
                             {areAllSelected ? 'Deselect All' : 'Select All'}
                         </button>
                     </div>
                 </div>
 
-                <div className="border border-gray-200 rounded-lg overflow-hidden">
+                <div className="border border-gray-200 dark:border-gray-700 rounded-lg overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="min-w-full text-sm">
-                            <thead className="bg-gray-50 text-left">
+                            <thead className="bg-gray-50 dark:bg-gray-700/50 text-left">
                                 <tr>
                                     <th className="px-4 py-3 w-12"></th>
-                                    <th className="px-4 py-3 font-semibold text-gray-600">Name</th>
-                                    <th className="px-4 py-3 font-semibold text-gray-600">Age</th>
-                                    <th className="px-4 py-3 font-semibold text-gray-600">Sex</th>
-                                    <th className="px-4 py-3 font-semibold text-gray-600">ABO</th>
-                                    <th className="px-4 py-3 font-semibold text-gray-600">Ht / Wt</th>
-                                    <th className="px-4 py-3 font-semibold text-gray-600">pTLC</th>
-                                    <th className="px-4 py-3 font-semibold text-gray-600 text-center">HLA</th>
-                                    <th className="px-4 py-3 font-semibold text-gray-600 text-center">SAB</th>
+                                    <th className="px-4 py-3 font-semibold text-gray-600 dark:text-gray-300">Name</th>
+                                    <th className="px-4 py-3 font-semibold text-gray-600 dark:text-gray-300">Age</th>
+                                    <th className="px-4 py-3 font-semibold text-gray-600 dark:text-gray-300">Sex</th>
+                                    <th className="px-4 py-3 font-semibold text-gray-600 dark:text-gray-300">ABO</th>
+                                    <th className="px-4 py-3 font-semibold text-gray-600 dark:text-gray-300">Ht / Wt</th>
+                                    <th className="px-4 py-3 font-semibold text-gray-600 dark:text-gray-300">pTLC</th>
+                                    <th className="px-4 py-3 font-semibold text-gray-600 dark:text-gray-300 text-center">HLA</th>
+                                    <th className="px-4 py-3 font-semibold text-gray-600 dark:text-gray-300 text-center">SAB</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -251,11 +251,11 @@ const RecipientHub: React.FC<RecipientHubProps> = ({ onRunMatch, donorData }) =>
                     </div>
                 </div>
             </Section>
-            <div className="bg-gray-50 px-6 py-4 border-t border-gray-200">
+            <div className="bg-gray-50 dark:bg-gray-900/70 px-6 py-4 border-t border-gray-200 dark:border-gray-700">
                 <button
                     onClick={handleRunMatchClick}
                     disabled={selectedRecipientIds.size === 0}
-                    className="w-full inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:bg-gray-400"
+                    className="w-full inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:bg-gray-400 dark:disabled:bg-gray-600"
                 >
                     Run Matching for {selectedRecipientIds.size} Selected
                 </button>

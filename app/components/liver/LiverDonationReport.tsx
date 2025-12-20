@@ -13,10 +13,20 @@ interface LiverDonationReportProps {
     persona: Persona;
 }
 
+const getClassificationColor = (classificationText: string) => {
+    if (!classificationText) return 'text-gray-800 dark:text-gray-200';
+    const lowerText = classificationText.toLowerCase();
+    if (lowerText.includes('ideal')) return 'text-green-600 dark:text-green-400';
+    if (lowerText.includes('extended')) return 'text-orange-600 dark:text-orange-400';
+    if (lowerText.includes('poor')) return 'text-red-600 dark:text-red-400';
+    return 'text-gray-800 dark:text-gray-200';
+};
+
 const LiverDonationReport: React.FC<LiverDonationReportProps> = ({ donorData, setDonorData, setError, persona }) => {
     const [isModalOpen, setIsModalOpen] = useState(false);
     
     const { overview, riskAlgorithm, dynamicViability } = donorData.liver;
+    const { categories = [], totalStaticScore, staticClassification } = riskAlgorithm || {};
 
     const handleEditClick = () => {
         setIsModalOpen(true);
@@ -25,10 +35,16 @@ const LiverDonationReport: React.FC<LiverDonationReportProps> = ({ donorData, se
     const handleModalSubmit = async (instructions: string) => {
         try {
             setError(null);
-            const newContent = await rewriteSection(overview, instructions);
+            const newContent = await rewriteSection(overview.liverDonationOverview, instructions);
             setDonorData(prevData => ({ 
                 ...prevData, 
-                liver: { ...prevData.liver, overview: newContent }
+                liver: { 
+                    ...prevData.liver, 
+                    overview: {
+                        ...prevData.liver.overview,
+                        liverDonationOverview: newContent
+                    }
+                }
             }));
         } catch (error) {
             console.error("Failed to update section:", error);
@@ -50,26 +66,38 @@ const LiverDonationReport: React.FC<LiverDonationReportProps> = ({ donorData, se
         </svg>
       </button>
     );
-    
-    const groupedData: Record<string, RiskAlgorithmFinding[]> = riskAlgorithm.reduce((acc: Record<string, RiskAlgorithmFinding[]>, item: RiskAlgorithmFinding) => {
-        const key = item.category || 'TOTAL STATIC SCORE';
-        (acc[key] = acc[key] || []).push(item);
-        return acc;
-    }, {});
+
+    const dynamicViabilityStatus = dynamicViability?.[0] || {};
+     const getDynamicStatusColor = (status: string) => {
+        const lowerStatus = status?.toLowerCase();
+        if (lowerStatus === 'pass') return 'text-green-600 dark:text-green-400';
+        if (lowerStatus === 'fail') return 'text-red-600 dark:text-red-400';
+        return 'text-gray-600 dark:text-gray-400';
+    };
 
     return (
         <>
             <div className="space-y-8">
                 <Card>
                     <Section title="Liver Donation Overview">
-                        <h4 className="text-lg font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                            Liver Risk Algorithm Summary Classification
-                        </h4>
-                        <div className="relative group">
-                            <div className="border-l-4 border-blue-500 pl-4 pr-8">
-                                <p className="text-gray-600 dark:text-gray-400 leading-relaxed">{overview}</p>
+                        <div className="space-y-6">
+                             <div className="relative group">
+                                <h4 className="text-lg font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                                    Liver Donation Criteria Summary: <span className={`font-bold ${getClassificationColor(staticClassification || '')}`}>{staticClassification}</span>
+                                </h4>
+                                <div className="border-l-4 border-orange-500 pl-4 pr-8">
+                                    <p className="text-gray-600 dark:text-gray-400 leading-relaxed">{overview.liverDonationOverview}</p>
+                                </div>
+                                {persona !== 'transplant_center' && <AiEditButton onClick={handleEditClick} />}
                             </div>
-                            {persona !== 'transplant_center' && <AiEditButton onClick={handleEditClick} />}
+                             <div className="relative group">
+                                <h4 className="text-lg font-semibold text-gray-700 dark:text-gray-300 mb-2">
+                                    MatchMind AI Summary Classification: <span className={`font-bold ${getClassificationColor(overview.geminiSummary.classification)}`}>{overview.geminiSummary.classification}</span>
+                                </h4>
+                                <div className="border-l-4 border-blue-500 pl-4 pr-8">
+                                    <p className="text-gray-600 dark:text-gray-400 leading-relaxed">{overview.geminiSummary.details}</p>
+                                </div>
+                            </div>
                         </div>
                     </Section>
                 </Card>
@@ -88,70 +116,64 @@ const LiverDonationReport: React.FC<LiverDonationReportProps> = ({ donorData, se
                                     </tr>
                                 </thead>
                                 <tbody className="bg-white dark:bg-gray-800">
-                                    {Object.entries(groupedData).map(([category, items]) => (
-                                        <React.Fragment key={category}>
-                                            {items.map((item, itemIndex) => (
-                                                <tr key={`${category}-${itemIndex}`} className="divide-x divide-gray-200 dark:divide-gray-700">
+                                     {categories.map((category: any) => (
+                                        <React.Fragment key={category.categoryName}>
+                                            {category.variables.map((variable: any, itemIndex: number) => (
+                                                <tr key={`${category.categoryName}-${itemIndex}`} className="divide-x divide-gray-200 dark:divide-gray-700">
                                                     {itemIndex === 0 && (
-                                                        <td className="px-4 py-4 font-bold text-gray-800 dark:text-gray-200 align-top bg-gray-50 dark:bg-gray-700/50" rowSpan={items.length}>
-                                                            {category}
+                                                        <td className="px-4 py-4 font-bold text-gray-800 dark:text-gray-200 align-top bg-gray-50 dark:bg-gray-700/50" rowSpan={category.variables.length + 1}>
+                                                            {category.categoryName}
                                                         </td>
                                                     )}
-                                                    {item.totalScore === undefined && (
-                                                        <>
-                                                            <td className="px-4 py-4 font-medium text-gray-700 dark:text-gray-300">{item.variable || 'Score'}</td>
-                                                            <td className="px-4 py-4 text-gray-600 dark:text-gray-400">{item.description || item.score}</td>
-                                                            <td className="px-4 py-4 text-center">
-                                                                <div className="flex justify-center">
-                                                                    <StatusIndicator color={item.colorForVariable || 'none'} />
-                                                                </div>
-                                                            </td>
-                                                        </>
-                                                    )}
-                                                    {item.totalScore !== undefined && (
-                                                        <td colSpan={3} className="px-4 py-4 font-bold text-lg text-right text-green-600 dark:text-green-400">{item.totalScore}</td>
-                                                    )}
+                                                    <td className="px-4 py-4 font-medium text-gray-700 dark:text-gray-300">{variable.variableName}</td>
+                                                    <td className="px-4 py-4 text-gray-600 dark:text-gray-400">{variable.description}</td>
+                                                    <td className="px-4 py-4 text-center">
+                                                        <div className="flex justify-center">
+                                                            <StatusIndicator color={variable.variableColor?.toLowerCase() as any || 'none'} />
+                                                        </div>
+                                                    </td>
                                                     {itemIndex === 0 && (
-                                                        <td className="px-4 py-4 align-middle text-center bg-gray-50 dark:bg-gray-700/50" rowSpan={items.length}>
+                                                        <td className="px-4 py-4 align-middle text-center bg-gray-50 dark:bg-gray-700/50" rowSpan={category.variables.length + 1}>
                                                             <div className="flex justify-center">
-                                                                <StatusIndicator color={items[0].colorForCategory || 'none'} />
+                                                                <StatusIndicator color={category.categoryColor?.toLowerCase() as any || 'none'} />
                                                             </div>
                                                         </td>
                                                     )}
                                                 </tr>
                                             ))}
+                                             <tr className="divide-x divide-gray-200 dark:divide-gray-700 bg-gray-50 dark:bg-gray-700/50 font-semibold">
+                                                <td colSpan={2} className="px-4 py-2 text-right text-gray-600 dark:text-gray-300">Category Score</td>
+                                                <td className="px-4 py-2 text-gray-800 dark:text-gray-100">{category.categoryScore}</td>
+                                             </tr>
                                         </React.Fragment>
                                     ))}
                                 </tbody>
+                                <tfoot className="bg-gray-100 dark:bg-gray-900/50 font-bold">
+                                    <tr className="border-t-2 border-gray-300 dark:border-gray-600">
+                                        <td colSpan={3} className="px-4 py-3 text-right text-gray-700 dark:text-gray-200 uppercase">Total Static Score</td>
+                                        <td colSpan={2} className="px-4 py-3 text-center text-xl text-gray-900 dark:text-gray-100">{totalStaticScore}</td>
+                                    </tr>
+                                </tfoot>
                             </table>
                         </div>
                     </Section>
                 </Card>
                 
                 <Card>
-                    <Section title="Dynamic Viability Assessment">
-                        <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">Source: Not Applicable</p>
+                    <Section title="Dynamic Viability Assessment (Machine Perfusion)">
                          <div className="overflow-x-auto border border-gray-200 dark:border-gray-700 rounded-lg">
                             <table className="min-w-full text-sm">
                                 <thead className="bg-gray-50 dark:bg-gray-700/50">
                                     <tr>
                                         <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Status</th>
-                                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Perfusate Lactate @ 4hr (mmol/L)</th>
-                                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Perfusate pH (stable)</th>
-                                        <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Bile Production</th>
                                         <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">Outcome</th>
                                     </tr>
                                 </thead>
                                  <tbody className="bg-white dark:bg-gray-800 divide-y divide-gray-200 dark:divide-gray-700">
-                                    {dynamicViability.map((item, index) => (
-                                        <tr key={index}>
-                                            <td className="px-4 py-4 text-gray-800 dark:text-gray-200">{item.status}</td>
-                                            <td className="px-4 py-4 text-gray-600 dark:text-gray-400">{item.lactate}</td>
-                                            <td className="px-4 py-4 text-gray-600 dark:text-gray-400">{item.ph}</td>
-                                            <td className="px-4 py-4 text-gray-600 dark:text-gray-400">{item.bile}</td>
-                                            <td className="px-4 py-4 font-semibold text-green-600 dark:text-green-400">{item.outcome}</td>
-                                        </tr>
-                                    ))}
+                                    <tr>
+                                        <td className="px-4 py-4 font-semibold text-gray-800 dark:text-gray-200">{dynamicViabilityStatus.status || 'N/A'}</td>
+                                        <td className={`px-4 py-4 font-bold ${getDynamicStatusColor(dynamicViabilityStatus.outcome)}`}>{dynamicViabilityStatus.outcome || 'N/A'}</td>
+                                    </tr>
                                 </tbody>
                             </table>
                         </div>
@@ -162,8 +184,8 @@ const LiverDonationReport: React.FC<LiverDonationReportProps> = ({ donorData, se
               isOpen={isModalOpen}
               onClose={() => setIsModalOpen(false)}
               onSubmit={handleModalSubmit}
-              sectionTitle="Liver Donation Overview"
-              originalText={overview}
+              sectionTitle="Liver Donation Criteria Summary"
+              originalText={overview.liverDonationOverview}
             />
         </>
     );

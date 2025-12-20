@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useRef } from 'react';
 
 // FIX: Add type definitions for the non-standard SpeechRecognition API to ensure TypeScript compatibility.

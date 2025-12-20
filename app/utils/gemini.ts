@@ -1,158 +1,159 @@
-import { GoogleGenAI } from "@google/genai";
-import { PROMPT_TEMPLATES } from './prompts';
-import { DonorData, Management } from "../types";
-import { fileToBase64 } from "./fileUtils";
-import { ExtractedData, mergeDonorData } from "./dataMerger";
-import { DONOR_DATA_TEMPLATE } from "../constants";
+import { GoogleGenerativeAI } from "@google/generative-ai";
+import { DonorData } from '../types';
+import { getPrompts, formatPrompt, getWorkflows, Workflow } from './promptManager';
+import { ExtractedData, mergeDonorData } from './dataMerger';
 
-// This is a global declaration for the pdf.js library loaded from the CDN
-declare const pdfjsLib: any;
-
-// Ensure the API key is available from environment variables
+// Use Vite's environment variable system
 const apiKey = import.meta.env.VITE_API_KEY;
 if (!apiKey) {
-    throw new Error("VITE_API_KEY environment variable not set. Please add it to your .env file.");
+    console.error("VITE_API_KEY environment variable not set. Please add it to your .env file.");
 }
 
-const ai = new GoogleGenAI({ apiKey });
-
-type AiToolName = keyof typeof PROMPT_TEMPLATES;
+const ai = new GoogleGenerativeAI(apiKey || '');
 
 /**
- * A generic function to run any AI tool defined in the prompt templates.
- * This has been corrected to handle multimodal inputs properly.
+ * The main workflow engine. Reads a workflow definition from workflows.yaml
+ * and executes the defined steps sequentially.
+ * @param workflowName The key of the workflow to run (e.g., 'donor_report_workflow').
+ * @param initialData The initial data to make available to the prompts.
+ * @param onProgress A callback function to report progress updates.
+ * @returns The final result of the entire workflow.
  */
-export async function runAiTool<T>(toolName: AiToolName, data: any): Promise<T> {
-    const template = PROMPT_TEMPLATES[toolName];
-    if (!template) {
-        throw new Error(`AI tool "${toolName}" not found.`);
+export const runWorkflow = async (
+    workflowName: string,
+    initialData: Record<string, any>,
+    onProgress: (message: string, step: number, totalSteps: number) => void
+): Promise<Record<string, any>> => {
+    const allWorkflows = await getWorkflows();
+    const workflow = allWorkflows[workflowName];
+    if (!workflow) {
+        throw new Error(`Workflow "${workflowName}" not found in workflows.yaml`);
     }
-    
-    const prompt = template.getPrompt(data);
-    
-    try {
-        const response = await ai.models.generateContent({
-            model: 'gemini-2.5-pro',
-            // Correctly construct the request with multimodal parts if an image is present
-            contents: data.image 
-                ? { parts: [{ text: prompt }, { inlineData: { mimeType: 'image/jpeg', data: data.image } }] }
-                : prompt,
-            config: {
-                responseMimeType: 'application/json',
-                temperature: 0.1,
-            },
-        });
 
-        const text = response.text;
-        return JSON.parse(text) as T;
+    const allPrompts = await getPrompts();
+    const stepOutputs: Record<string, any> = {};
+    const totalSteps = workflow.steps.length;
 
-    } catch (error: any) {
-        console.error(`Error running AI tool "${toolName}":`, error);
-        if (error.message) {
-             throw new Error(`got status: ${error.status || 'unknown'}. ${error.message}`);
+    for (let i = 0; i < workflow.steps.length; i++) {
+        const step = workflow.steps[i];
+        onProgress(`Executing Step ${i + 1}: ${step.name}...`, i + 1, totalSteps);
+
+        const promptTemplate = allPrompts[step.prompt_key];
+        if (!promptTemplate) {
+            throw new Error(`Prompt template "${step.prompt_key}" for step "${step.name}" not found.`);
         }
-        throw new Error(`API call for AI tool "${toolName}" failed with an unknown error.`);
-    }
-}
 
-/**
- * The new "Structure-First" data extraction pipeline.
- * It processes PDFs page by page as images, or handles single image files.
- */
-export async function extractDataFromFile(
-    file: File,
-    onProgress: (progress: { processedPages: number, totalPages: number }) => void
-): Promise<ExtractedData> {
-    const fileType = file.type;
-
-    if (fileType === 'application/pdf') {
-        const fileBuffer = await file.arrayBuffer();
-        const pdf = await pdfjsLib.getDocument({ data: fileBuffer }).promise;
-        const totalPages = pdf.numPages;
-        // Start with a clean template to avoid the "cannot read property of undefined" error.
-        let aggregatedData: DonorData = JSON.parse(JSON.stringify(DONOR_DATA_TEMPLATE));
-
-        for (let i = 1; i <= totalPages; i++) {
-            try {
-                const page = await pdf.getPage(i);
-                // Use a higher scale for better image quality and OCR accuracy
-                const viewport = page.getViewport({ scale: 2.0 }); 
-                const canvas = document.createElement('canvas');
-                const context = canvas.getContext('2d');
-                canvas.height = viewport.height;
-                canvas.width = viewport.width;
-
-                if (!context) {
-                    throw new Error('Could not get canvas context');
-                }
-
-                await page.render({ canvasContext: context, viewport: viewport }).promise;
-                
-                const dataUrl = canvas.toDataURL('image/jpeg', 0.9); // High quality JPEG
-                const base64Image = dataUrl.split(',')[1];
-
-                if (!base64Image) {
-                    console.warn(`Could not get base64 image for page ${i}`);
-                    continue; // Skip page if conversion fails
-                }
-                
-                const pageData = await runAiTool<ExtractedData>('visual_document_analyzer', { image: base64Image });
-                
-                // Merge the results from this page into the main object
-                aggregatedData = mergeDonorData(aggregatedData, pageData);
-
-                onProgress({ processedPages: i, totalPages });
-            } catch (pageError) {
-                console.error(`Skipping PDF page ${i} of ${file.name} due to an error:`, pageError);
-                // Still report progress even if a page fails
-                onProgress({ processedPages: i, totalPages });
-                // We continue to the next page instead of stopping the whole process
+        // Assemble the data for the prompt
+        const promptData: Record<string, any> = {};
+        for (const input of step.inputs) {
+            let value: any;
+            if (input.source === 'initial_data') {
+                value = initialData[input.source_key!];
+            } else if (input.source === 'previous_step') {
+                value = stepOutputs[input.source_key!];
+            } else if (input.source === 'static_string') {
+                value = input.value;
             }
+            promptData[input.key] = value;
         }
-        return aggregatedData as ExtractedData;
 
-    } else if (fileType.startsWith('image/')) {
-        const base64Image = await fileToBase64(file);
-        onProgress({ processedPages: 1, totalPages: 1 });
-        return await runAiTool<ExtractedData>('visual_document_analyzer', { image: base64Image });
+        const formattedPrompt = formatPrompt(promptTemplate.prompt, promptData);
 
-    } else {
-        // In the future, we could add text extraction here for .txt or .docx
-        throw new Error(`Unsupported file type for AI extraction: ${fileType}`);
+        try {
+            const model = ai.getGenerativeModel({ model: 'gemini-2.0-flash-exp' });
+            const genResult = await model.generateContent(formattedPrompt);
+            const response = genResult.response;
+            
+            // Try to parse the output as JSON, but fall back to text if it fails
+            let result: any;
+            try {
+                // Gemini sometimes wraps JSON in ```json ... ```, so we need to clean it.
+                const cleanedText = response.text().replace(/^```json\s*|```\s*$/g, '').trim();
+                result = JSON.parse(cleanedText);
+            } catch (e) {
+                console.warn(`Step "${step.name}" did not return valid JSON. Using raw text.`);
+                result = response.text();
+            }
+
+            stepOutputs[step.output_key] = result;
+
+        } catch (apiError) {
+            console.error(`API Error during step "${step.name}":`, apiError);
+            throw new Error(`AI model failed during "${step.name}". Check console for details.`);
+        }
     }
-}
-
+    
+    onProgress("Workflow complete.", totalSteps, totalSteps);
+    return stepOutputs;
+};
 
 /**
  * Rewrites a section of text based on user instructions.
  */
-export async function rewriteSection(originalText: string, instructions: string): Promise<string> {
-    const template = PROMPT_TEMPLATES.rewriteText;
-    const prompt = template.getPrompt({ originalText, instructions });
-    
-    try {
-        const response = await ai.models.generateContent({
-            model: 'gemini-2.5-flash',
-            contents: prompt,
-            config: {
-                temperature: 0.7,
-            },
-        });
-        return response.text.trim();
-    } catch (error) {
-        console.error('Error in rewriteSection:', error);
-        throw new Error('Failed to rewrite section using AI.');
+export const rewriteSection = async (originalText: string, instructions: string): Promise<string> => {
+    const prompts = await getPrompts();
+    const promptTemplate = prompts['rewrite_section']?.prompt;
+    if (!promptTemplate) {
+        throw new Error("Rewrite prompt template not found.");
     }
-}
+
+    const prompt = formatPrompt(promptTemplate, { originalText, instructions });
+    
+    const model = ai.getGenerativeModel({ model: 'gemini-2.0-flash-exp' });
+    const result = await model.generateContent(prompt);
+    const response = result.response;
+
+    return response.text().trim();
+};
+
+/**
+ * Rewrites a comment to be more professional and precise.
+ */
+export const rewriteComment = async (commentText: string): Promise<string> => {
+    const prompts = await getPrompts();
+    const promptTemplate = prompts['rewrite_comment']?.prompt;
+    if (!promptTemplate) {
+        throw new Error("Rewrite comment prompt template not found.");
+    }
+
+    const prompt = formatPrompt(promptTemplate, { commentText });
+    
+    const model = ai.getGenerativeModel({ model: 'gemini-2.0-flash-exp' });
+    const result = await model.generateContent(prompt);
+    const response = result.response;
+
+    return response.text().trim();
+};
 
 
 /**
- * Generates a specific report summary (e.g., for lung, management).
+ * A mock function for parsing documents. In a real scenario, this might call a multimodal model.
  */
-export async function generateReportSummary<T>(reportType: 'lung' | 'heart' | 'kidney' | 'liver' | 'management', donorData: DonorData): Promise<T> {
-    const toolName = `${reportType}_analyzer_tool` as AiToolName;
-    if (reportType === 'management') {
-         return runAiTool<T>('management_planner_tool', donorData);
+export const parseDocument = async (file: File): Promise<{ extractedData: ExtractedData, mediaType: string, analysis: string }> => {
+    await new Promise(resolve => setTimeout(resolve, 1500 + Math.random() * 1000));
+    
+    const mockData: ExtractedData = {};
+    let mediaType = "Other Documents";
+    let analysis = "General document parsing completed.";
+    const fileName = file.name.toLowerCase();
+
+    if (fileName.includes('labs')) {
+        mediaType = "Lab Results";
+        analysis = "Extracted CBC and metabolic panels from report.";
+        mockData.newCbcLabs = [{ dateTime: new Date().toISOString(), wbc: '10.1', hgb: '12.5', hct: '37.0', plt: '250' }];
+    } else if (fileName.includes('cxr') || fileName.includes('ct')) {
+        mediaType = "Radiology & Imaging";
+        analysis = "AI Vision analysis of chest imaging complete.";
     }
-    return runAiTool<T>(toolName, donorData);
-}
+
+    return { extractedData: mockData, mediaType, analysis };
+};
+
+/**
+ * Placeholder for a summary generation function. The workflow now handles this.
+ * This can be kept for other potential uses or removed if the workflow is the only method.
+ */
+export const generateReportSummary = async (reportType: string, donorData: DonorData): Promise<string> => {
+    console.warn("generateReportSummary is deprecated; use runWorkflow instead.");
+    return `This is a summary for ${reportType}. The new workflow should be used for generation.`;
+};

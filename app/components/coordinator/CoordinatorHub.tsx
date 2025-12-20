@@ -74,8 +74,8 @@ const CoordinatorHub: React.FC<CoordinatorHubProps> = ({
     return (
         <div className="space-y-8">
             <FileUploader onFileAdd={handleFileAdd} onFhirImport={handleFhirImport} />
-            <UploadedDocumentsViewer files={uploadedFiles} />
             <ConsultationGenerationBox donorData={donorData} onGenerate={onConsultationRequested} />
+            <UploadedDocumentsViewer files={uploadedFiles} />
             <DonorNetSubmissionBox checkedItems={checkedItems} onSubmitToDonorNet={() => onSubmitToDonorNet(donorData.summary.donorId)} submittedTimestamp={donorData.summary.submittedToDonorNetTimestamp} />
             <Checklist tiers={COORDINATOR_CHECKLIST_DATA} checkedItems={checkedItems} />
             

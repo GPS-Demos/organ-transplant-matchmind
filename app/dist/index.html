@@ -30,8 +30,38 @@
       };
     </script>
     <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      @keyframes fadeInRight {
+        from {
+          opacity: 0;
+          transform: translateX(100%);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+      @keyframes fadeOutRight {
+        from {
+          opacity: 1;
+          transform: translateX(0);
+        }
+        to {
+          opacity: 0;
+          transform: translateX(100%);
+        }
+      }
+      .animate-fade-in-right {
+        animation: fadeInRight 0.5s ease-out forwards;
+      }
+       .animate-fade-out-right {
+        animation: fadeOutRight 0.5s ease-in forwards;
+      }
+    </style>
     <!-- Add pdf.js library for PDF text extraction -->
     <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.4.120/build/pdf.min.js"></script>
+    <!-- Add js-yaml for parsing YAML prompts -->
+    <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
     <script>
         // Set the workerSrc for pdf.js to load its worker script from the CDN
         pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdn.jsdelivr.net/npm/pdfjs-dist@3.4.120/build/pdf.worker.min.js`;
@@ -48,7 +78,7 @@
       }
     }
     </script>
-  <script type="module" crossorigin src="/assets/index-DzqNVK0e.js"></script>
+  <script type="module" crossorigin src="/assets/index-DvtGfrtA.js"></script>
 </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>

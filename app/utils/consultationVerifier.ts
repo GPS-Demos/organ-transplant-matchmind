@@ -1,3 +1,4 @@
+
 import { DonorData } from '../types';
 import { CONSULTATION_PREREQUISITES } from '../constants';
 
@@ -33,7 +34,9 @@ export const checkConsultationPrerequisites = (donorData: DonorData): Consultati
     }
     
     // Smoking History
-    if (hasValue(donorData.history?.sh) && donorData.history.sh.toLowerCase().match(/smoke|cigarette|copd|asthma|lung disease/)) {
+    // FIX: Safely access social history with optional chaining to prevent crash if `donorData.history` is undefined.
+    const socialHistory = donorData.history?.sh;
+    if (hasValue(socialHistory) && socialHistory?.toLowerCase().match(/smoke|cigarette|copd|asthma|lung disease/)) {
         metRequirements.add('smokingHistory');
     }
 
@@ -62,9 +65,9 @@ export const checkConsultationPrerequisites = (donorData: DonorData): Consultati
     // CXR within 24 hours
     const now = new Date();
     const twentyFourHoursAgo = now.getTime() - (24 * 60 * 60 * 1000);
-    // FIX: Changed 'img.date' to 'img.dateTime' to match updated type definition.
+    // FIX: Use optional chaining (`?.`) to safely call .toLowerCase()
     const hasRecentCxr = donorData.lung?.imagingAnalysis?.some(img => 
-        img.study.toLowerCase().includes('chest x-ray') && 
+        img.study?.toLowerCase().includes('chest x-ray') && 
         new Date(img.dateTime).getTime() > twentyFourHoursAgo
     );
     if (hasRecentCxr) {
@@ -72,7 +75,7 @@ export const checkConsultationPrerequisites = (donorData: DonorData): Consultati
     }
 
     // Optional: CT Report
-    if (donorData.lung?.imagingAnalysis?.some(img => img.study.toLowerCase().includes('ct'))) {
+    if (donorData.lung?.imagingAnalysis?.some(img => img.study?.toLowerCase().includes('ct'))) {
         metRequirements.add('ctReport');
     }
 

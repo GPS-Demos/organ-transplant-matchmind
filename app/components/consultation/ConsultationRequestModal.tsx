@@ -1,3 +1,5 @@
+
+
 import React, { useState, useEffect, useRef } from 'react';
 
 // FIX: Add type definitions for the non-standard SpeechRecognition API to ensure TypeScript compatibility.
@@ -99,7 +101,7 @@ const ConsultationRequestModal: React.FC<ConsultationRequestModalProps> = ({ isO
 
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60" aria-modal="true" role="dialog">
-            <form onSubmit={handleSubmit} className="bg-white rounded-lg shadow-xl w-full max-w-xl mx-4 transform transition-all">
+            <form onSubmit={handleSubmit} className="bg-white dark:bg-gray-800 rounded-lg shadow-xl w-full max-w-xl mx-4 transform transition-all">
                 <div className="p-6">
                     <div className="flex items-start">
                         <div className="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-blue-100 sm:mx-0 sm:h-10 sm:w-10">
@@ -108,9 +110,9 @@ const ConsultationRequestModal: React.FC<ConsultationRequestModalProps> = ({ isO
                             </svg>
                         </div>
                         <div className="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
-                            <h3 className="text-lg font-medium leading-6 text-slate-900">Add Specific Consultation Requests</h3>
+                            <h3 className="text-lg font-medium leading-6 text-slate-900 dark:text-slate-100">Add Specific Consultation Requests</h3>
                             <div className="mt-2">
-                                <p className="text-sm text-slate-500">
+                                <p className="text-sm text-slate-500 dark:text-slate-400">
                                     Add any specific questions or areas of concern below. This will guide the AI's focus, particularly for the Management Recommendations section.
                                 </p>
                             </div>
@@ -122,7 +124,7 @@ const ConsultationRequestModal: React.FC<ConsultationRequestModalProps> = ({ isO
                             <textarea
                                 id="coordinator-note"
                                 rows={5}
-                                className="block w-full p-3 pr-16 border border-slate-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
+                                className="block w-full p-3 pr-16 border border-slate-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm dark:bg-gray-700 dark:text-slate-100"
                                 placeholder={isListening ? 'Listening...' : 'e.g., "Focus on the rising potassium and suggest specific management strategies."'}
                                 value={note}
                                 onChange={(e) => setNote(e.target.value)}
@@ -142,8 +144,8 @@ const ConsultationRequestModal: React.FC<ConsultationRequestModalProps> = ({ isO
                         </div>
                     </div>
                 </div>
-                <div className="bg-slate-50 px-6 py-3 flex justify-end space-x-3">
-                    <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-md shadow-sm hover:bg-slate-50">
+                <div className="bg-slate-50 dark:bg-gray-900/70 px-6 py-3 flex justify-end space-x-3">
+                    <button type="button" onClick={onClose} className="px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-gray-700 border border-slate-300 dark:border-gray-500 rounded-md shadow-sm hover:bg-slate-50 dark:hover:bg-gray-600">
                         Cancel
                     </button>
                     <button type="submit" className="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
