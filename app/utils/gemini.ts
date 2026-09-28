@@ -87,17 +87,27 @@ export const runWorkflow = async (
     return stepOutputs;
 };
 
+const sanitizePromptInput = (input: string): string => {
+    if (typeof input !== 'string') return '';
+    return input.replace(/<\/?untrusted_data>/gi, '').trim();
+};
+
 /**
  * Rewrites a section of text based on user instructions.
  */
 export const rewriteSection = async (originalText: string, instructions: string): Promise<string> => {
+    const cleanOriginalText = sanitizePromptInput(originalText);
+    const cleanInstructions = sanitizePromptInput(instructions);
     const prompts = await getPrompts();
     const promptTemplate = prompts['rewrite_section']?.prompt;
     if (!promptTemplate) {
         throw new Error("Rewrite prompt template not found.");
     }
 
-    const prompt = formatPrompt(promptTemplate, { originalText, instructions });
+    const prompt = formatPrompt(promptTemplate, { 
+        originalText: cleanOriginalText, 
+        instructions: cleanInstructions 
+    });
     
     const model = ai.getGenerativeModel({ model: 'gemini-2.0-flash-exp' });
     const result = await model.generateContent(prompt);
@@ -110,13 +120,14 @@ export const rewriteSection = async (originalText: string, instructions: string)
  * Rewrites a comment to be more professional and precise.
  */
 export const rewriteComment = async (commentText: string): Promise<string> => {
+    const cleanCommentText = sanitizePromptInput(commentText);
     const prompts = await getPrompts();
     const promptTemplate = prompts['rewrite_comment']?.prompt;
     if (!promptTemplate) {
         throw new Error("Rewrite comment prompt template not found.");
     }
 
-    const prompt = formatPrompt(promptTemplate, { commentText });
+    const prompt = formatPrompt(promptTemplate, { commentText: cleanCommentText });
     
     const model = ai.getGenerativeModel({ model: 'gemini-2.0-flash-exp' });
     const result = await model.generateContent(prompt);

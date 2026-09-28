@@ -28,14 +28,20 @@ const MatchingRunPage: React.FC<MatchingRunPageProps> = ({ donorData, recipients
     const recipientSelectorRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
+        let active = true;
         const processMatches = async () => {
             setIsLoading(true);
             const results = await runMatch(donorData, recipients);
-            setMatchResults(results);
-            setIsLoading(false);
+            if (active) {
+                setMatchResults(results);
+                setIsLoading(false);
+            }
         };
         
         processMatches();
+        return () => {
+            active = false;
+        };
     }, [donorData, recipients]);
     
     // Pre-select the first recipient when results are loaded

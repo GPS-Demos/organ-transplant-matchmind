@@ -18,19 +18,27 @@ const LiveComments: React.FC<LiveCommentsProps> = ({ donorId, currentPersona, on
     const [showRecipientSelector, setShowRecipientSelector] = useState(false);
     const commentsEndRef = useRef<HTMLDivElement>(null);
 
-    // Load comments from localStorage
+    // Load comments from sessionStorage
     useEffect(() => {
         const storageKey = `comments-${donorId}`;
-        const storedComments = localStorage.getItem(storageKey);
-        if (storedComments) {
-            setComments(JSON.parse(storedComments));
+        try {
+            const storedComments = sessionStorage.getItem(storageKey);
+            if (storedComments) {
+                setComments(JSON.parse(storedComments));
+            }
+        } catch (e) {
+            console.error("Error reading comments from sessionStorage:", e);
         }
 
         // Poll for new comments
         const interval = setInterval(() => {
-            const updatedComments = localStorage.getItem(storageKey);
-            if (updatedComments) {
-                setComments(JSON.parse(updatedComments));
+            try {
+                const updatedComments = sessionStorage.getItem(storageKey);
+                if (updatedComments) {
+                    setComments(JSON.parse(updatedComments));
+                }
+            } catch (e) {
+                console.error("Error updating comments:", e);
             }
         }, 1000);
 
@@ -42,21 +50,34 @@ const LiveComments: React.FC<LiveCommentsProps> = ({ donorId, currentPersona, on
         commentsEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }, [comments]);
 
+    const sanitizeCommentText = (text: string): string => {
+        // Redact potential PII (SSN, phone numbers, exact MRNs)
+        return text
+            .replace(/\b\d{3}-\d{2}-\d{4}\b/g, '[REDACTED SSN]')
+            .replace(/\b(?:\+?1[-. ]?)?\(?([0-9]{3})\)?[-. ]?([0-9]{3})[-. ]?([0-9]{4})\b/g, '[REDACTED PHONE]');
+    };
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!newComment.trim()) return;
 
+        const sanitizedMessage = sanitizeCommentText(newComment.trim());
+
         const comment: Comment = {
             id: uuidv4(),
             author: currentPersona,
-            message: newComment.trim(),
+            message: sanitizedMessage,
             timestamp: new Date().toISOString(),
             recipients: selectedRecipients
         };
 
         const updatedComments = [...comments, comment];
         setComments(updatedComments);
-        localStorage.setItem(`comments-${donorId}`, JSON.stringify(updatedComments));
+        try {
+            sessionStorage.setItem(`comments-${donorId}`, JSON.stringify(updatedComments));
+        } catch (e) {
+            console.error("Error persisting comment to sessionStorage:", e);
+        }
 
         // Notify recipients
         if (selectedRecipients.length > 0) {

@@ -8,13 +8,35 @@ export interface DonorNetCheckResult {
 }
 
 export const checkDonorNetReadiness = (checkedItems: Set<string>, tiers: ChecklistTier[]): DonorNetCheckResult => {
-    const totalItems = tiers.reduce((acc, tier) => acc + tier.items.length, 0);
+    if (!tiers || !Array.isArray(tiers)) {
+        return { status: 'red', percentage: 0 };
+    }
+    const allValidItemIds = new Set<string>();
+    for (const tier of tiers) {
+        if (Array.isArray(tier.items)) {
+            for (const item of tier.items) {
+                if (item && item.id) {
+                    allValidItemIds.add(item.id);
+                }
+            }
+        }
+    }
+    const totalItems = allValidItemIds.size;
     
     if (totalItems === 0) {
         return { status: 'red', percentage: 0 };
     }
 
-    const percentage = Math.round((checkedItems.size / totalItems) * 100);
+    let validCheckedCount = 0;
+    if (checkedItems && typeof checkedItems.forEach === 'function') {
+        checkedItems.forEach(id => {
+            if (allValidItemIds.has(id)) {
+                validCheckedCount++;
+            }
+        });
+    }
+
+    const percentage = Math.min(100, Math.round((validCheckedCount / totalItems) * 100));
 
     let status: DonorNetStatus;
     if (percentage >= 95) {

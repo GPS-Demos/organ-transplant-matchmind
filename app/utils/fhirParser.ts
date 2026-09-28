@@ -56,7 +56,9 @@ export const parseFhirPatientBundle = (bundle: FhirBundle, existingData: DonorDa
     const patientResource = bundle.entry.find(e => e.resource.resourceType === 'Patient')?.resource;
     if (patientResource) {
         if (patientResource.id) newData.summary.donorId = patientResource.id;
-        if (patientResource.gender) newData.summary.sex = patientResource.gender.charAt(0).toUpperCase();
+        if (typeof patientResource.gender === 'string' && patientResource.gender.length > 0) {
+            newData.summary.sex = patientResource.gender.charAt(0).toUpperCase();
+        }
         if (patientResource.birthDate) {
             const birthDate = new Date(patientResource.birthDate);
             const ageDifMs = Date.now() - birthDate.getTime();
@@ -77,18 +79,20 @@ export const parseFhirPatientBundle = (bundle: FhirBundle, existingData: DonorDa
 
     const observations = bundle.entry.filter(e => e.resource.resourceType === 'Observation').map(e => e.resource);
     if (observations.length > 0) {
-        const newVitals: { [key: string]: VitalSign } = {};
-        const newCbc: { [key: string]: Cbc } = {};
-        const newRenal: { [key: string]: RenalPanel } = {};
-        const newLiver: { [key: string]: LiverPanel } = {};
+        const newVitals: { [key: string]: VitalSign } = Object.create(null);
+        const newCbc: { [key: string]: Cbc } = Object.create(null);
+        const newRenal: { [key: string]: RenalPanel } = Object.create(null);
+        const newLiver: { [key: string]: LiverPanel } = Object.create(null);
 
         for (const obs of observations) {
             const code = obs.code?.coding?.[0]?.code;
             if (!code || !loincToObservationMap[code]) continue;
 
             const mapping = loincToObservationMap[code];
-            const dateTime = obs.effectiveDateTime || new Date().toISOString();
-            const value = obs.valueQuantity?.value?.toFixed(1) || 'N/A';
+            const rawDateTime = typeof obs.effectiveDateTime === 'string' ? obs.effectiveDateTime : '';
+            const dateTime = (rawDateTime && !['__proto__', 'constructor', 'prototype'].includes(rawDateTime)) ? rawDateTime : new Date().toISOString();
+            const numVal = typeof obs.valueQuantity?.value === 'number' ? obs.valueQuantity.value : (obs.valueQuantity?.value ? parseFloat(obs.valueQuantity.value) : NaN);
+            const value = !isNaN(numVal) ? numVal.toFixed(1) : 'N/A';
             
             // Group by date time
             if (['map', 'hr', 'temp'].includes(mapping.target)) {

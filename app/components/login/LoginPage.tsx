@@ -31,6 +31,9 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                         <span className="text-orange-600">Match</span><span className="text-teal-500">Mind</span>
                     </h1>
                     <p className="mt-2 text-gray-500 dark:text-gray-400">Organ Donor Matching Intelligence</p>
+                    <div className="mt-3 p-3 bg-amber-50 dark:bg-amber-900/30 border border-amber-300 dark:border-amber-600 rounded-md text-xs text-amber-800 dark:text-amber-200">
+                        <strong>Demo Simulation:</strong> Client-side role selection is enabled for testing. Production deployments must authenticate via secure backend SSO/OAuth2.
+                    </div>
                 </div>
                 
                 <form className="mt-8 space-y-6" onSubmit={handleLogin}>

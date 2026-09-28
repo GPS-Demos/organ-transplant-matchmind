@@ -13,8 +13,9 @@ export function getPersonaInfo(persona: Persona): {
     description: string; 
     icon: string;
     role: UserRole | null;
-} {
-    const role = personaToRoleMap[persona];
+    const role = (persona && Object.prototype.hasOwnProperty.call(personaToRoleMap, persona)) 
+        ? personaToRoleMap[persona] 
+        : null;
     
     switch (persona) {
         case 'admin':

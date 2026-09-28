@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { UploadedFile } from '../../types';
 
 interface ConfirmationModalProps {
@@ -7,12 +7,29 @@ interface ConfirmationModalProps {
     onSubmit: (file: UploadedFile, manualDateTime: string) => void;
 }
 
+const getLocalDateTimeString = (d?: Date | null): string => {
+    try {
+        const dateObj = d ? new Date(d) : new Date();
+        if (isNaN(dateObj.getTime())) {
+            return new Date().toISOString().slice(0, 16);
+        }
+        const pad = (n: number) => n.toString().padStart(2, '0');
+        return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}T${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}`;
+    } catch {
+        return new Date().toISOString().slice(0, 16);
+    }
+};
+
 const ConfirmationModal: React.FC<ConfirmationModalProps> = ({ file, onClose, onSubmit }) => {
-    const [captureDateTime, setCaptureDateTime] = useState(
-        file?.defaultDateTime
-            ? file.defaultDateTime.toISOString().slice(0, 16)
-            : new Date().toISOString().slice(0, 16)
+    const [captureDateTime, setCaptureDateTime] = useState<string>(
+        getLocalDateTimeString(file?.defaultDateTime)
     );
+
+    useEffect(() => {
+        if (file) {
+            setCaptureDateTime(getLocalDateTimeString(file.defaultDateTime));
+        }
+    }, [file]);
 
     if (!file) return null;
 

@@ -62,14 +62,20 @@ export const checkConsultationPrerequisites = (donorData: DonorData): Consultati
         metRequirements.add('vitalSigns');
     }
 
-    // CXR within 24 hours
+    // CXR within 24 hours (bounded between 24h ago and current time + 1 min clock skew)
     const now = new Date();
-    const twentyFourHoursAgo = now.getTime() - (24 * 60 * 60 * 1000);
-    // FIX: Use optional chaining (`?.`) to safely call .toLowerCase()
-    const hasRecentCxr = donorData.lung?.imagingAnalysis?.some(img => 
-        img.study?.toLowerCase().includes('chest x-ray') && 
-        new Date(img.dateTime).getTime() > twentyFourHoursAgo
-    );
+    const nowMs = now.getTime();
+    const twentyFourHoursAgo = nowMs - (24 * 60 * 60 * 1000);
+    const hasRecentCxr = donorData.lung?.imagingAnalysis?.some(img => {
+        if (!img?.study || typeof img.study !== 'string' || !img.dateTime) return false;
+        const imgTime = new Date(img.dateTime).getTime();
+        return (
+            img.study.toLowerCase().includes('chest x-ray') && 
+            !isNaN(imgTime) &&
+            imgTime >= twentyFourHoursAgo &&
+            imgTime <= nowMs + (60 * 1000)
+        );
+    });
     if (hasRecentCxr) {
         metRequirements.add('cxr');
     }

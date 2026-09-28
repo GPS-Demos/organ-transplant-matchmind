@@ -25,7 +25,9 @@ const AddPromptModal: React.FC<AddPromptModalProps> = ({ isOpen, onClose, onSubm
         const newKey = e.target.value.replace(/[^a-z0-9_]/gi, '').toLowerCase();
         setKey(newKey);
 
-        if (existingKeys.includes(newKey)) {
+        if (['__proto__', 'constructor', 'prototype'].includes(newKey)) {
+            setKeyError('Invalid key name. Reserved properties are not allowed.');
+        } else if (existingKeys.includes(newKey)) {
             setKeyError('This key already exists. Please choose a unique one.');
         } else if (newKey.length === 0) {
              setKeyError('Key is required.');

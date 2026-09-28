@@ -143,13 +143,20 @@ const LiveComments: React.FC<LiveCommentsProps> = ({ donorId, currentUser, comme
         }, 1500); // Consider user stopped typing after 1.5s
     };
 
+    const sanitizeCommentText = (text: string): string => {
+        return text
+            .replace(/\b\d{3}-\d{2}-\d{4}\b/g, '[REDACTED SSN]')
+            .replace(/\b(?:\+?1[-. ]?)?\(?([0-9]{3})\)?[-. ]?([0-9]{3})[-. ]?([0-9]{4})\b/g, '[REDACTED PHONE]');
+    };
+
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         if (newMessage.trim()) {
+            const sanitized = sanitizeCommentText(newMessage.trim());
             const newComment: Comment = {
                 id: uuidv4(),
                 author: currentUser,
-                message: newMessage.trim(),
+                message: sanitized,
                 timestamp: new Date().toISOString(),
                 recipients: selectedRecipients,
             };

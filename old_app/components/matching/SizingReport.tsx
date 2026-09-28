@@ -58,12 +58,15 @@ const SizingReport: React.FC<SizingReportProps> = ({ sizingData }) => {
             <Card>
                 <Section title="Final Results">
                     <Table headers={["", ""]} className="max-w-md mb-6">
-                        {data.finalResults.scores.map((row: any) => (
-                             <tr key={row.metric}>
-                                <td className={`px-4 py-4 font-medium text-gray-900 ${row.metric.includes('Overall') ? 'w-2/3' : 'w-1/2'}`}>{row.metric}</td>
-                                <td className={`px-4 py-4 text-gray-600 ${row.metric.includes('Overall') ? 'font-bold' : ''}`}>{row.score}</td>
-                            </tr>
-                        ))}
+                        {data.finalResults.scores.map((row: any, idx: number) => {
+                             const isOverall = typeof row?.metric === 'string' && row.metric.includes('Overall');
+                             return (
+                                 <tr key={row?.metric || idx}>
+                                    <td className={`px-4 py-4 font-medium text-gray-900 ${isOverall ? 'w-2/3' : 'w-1/2'}`}>{row?.metric}</td>
+                                    <td className={`px-4 py-4 text-gray-600 ${isOverall ? 'font-bold' : ''}`}>{row?.score}</td>
+                                </tr>
+                             );
+                        })}
                     </Table>
                     <div className="bg-green-50 border-2 border-green-500 rounded-lg p-4 text-center">
                         <p className="text-lg font-semibold text-green-800">{data.finalResults.interpretation}</p>

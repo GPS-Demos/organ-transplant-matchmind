@@ -42,14 +42,16 @@ export const mergeDonorData = (existingData: DonorData, extractedData: Extracted
 
     // Helper to append narrative text if new information is found.
     const appendText = (existing: string, added: string | undefined): string => {
-        if (!added || added.trim() === '') {
-            return existing;
+        if (!added || typeof added !== 'string' || added.trim() === '') {
+            return typeof existing === 'string' ? existing : '';
         }
+        const currentText = typeof existing === 'string' ? existing : '';
+        const trimmedAdded = added.trim();
         // Avoid duplicating content if the new text is already included.
-        if (existing.includes(added)) {
-            return existing;
+        if (currentText.includes(trimmedAdded)) {
+            return currentText;
         }
-        return existing ? `${existing}\n\n[New Entry] ${added}` : added;
+        return currentText ? `${currentText}\n\n[New Entry] ${trimmedAdded}` : trimmedAdded;
     };
 
     // Merge narrative history sections

@@ -58,7 +58,7 @@ const getStatus = (key: string, value: number): ValueStatus => {
 };
 
 const getValueStatus = (testKey: string, valueStr: string | undefined): ValueStatus => {
-    if (!valueStr) return 'normal';
+    if (!valueStr || typeof valueStr !== 'string') return 'normal';
 
     // Special handling for Blood Pressure (e.g., "120/80")
     if (testKey === 'bp') {
@@ -92,15 +92,27 @@ const getValueStatus = (testKey: string, valueStr: string | undefined): ValueSta
 };
 
 const getMicrobiologyStatus = (test: string, result: string): ValueStatus => {
-    if (!result) return 'normal';
+    if (!result || typeof result !== 'string') return 'normal';
     const lowerResult = result.toLowerCase();
-    const negativeTerms = ['no growth', 'negative', 'non-reactive', 'non reactive', 'not detected'];
-    if (negativeTerms.some(term => lowerResult.includes(term))) {
+    
+    const negativeTerms = ['no growth', 'non-reactive', 'non reactive', 'not detected', 'negative'];
+    // Strip negative phrases before checking positive terms to prevent false negatives on composite strings
+    let cleanResult = lowerResult;
+    for (const neg of negativeTerms) {
+        cleanResult = cleanResult.split(neg).join(' ');
+    }
+    const positiveTerms = ['positive', 'reactive', 'detected', 'growth', 'isolated', 'present'];
+    const hasPositive = positiveTerms.some(term => cleanResult.includes(term));
+    const hasNegative = negativeTerms.some(term => lowerResult.includes(term));
+
+    if (!hasPositive && hasNegative) {
         return 'normal';
     }
 
     // If we are here, it's a positive result. Now let's classify it.
-    const lowerTest = test.toLowerCase();
+    if (!test || typeof test !== 'string') {
+        return 'warning';
+    }
 
     // Critical positives
     const criticalTests = [

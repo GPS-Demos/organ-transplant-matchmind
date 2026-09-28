@@ -91,22 +91,23 @@ export function generateHistogram(image: GrayscaleImage, bins: number = 32): His
     }
 
     const binEdges = Array.from({ length: bins + 1 }, (_, i) => Math.round(i * binSize));
-    const maxCount = Math.max(...counts);
+    const maxCount = counts.reduce((max, val) => (val > max ? val : max), 0);
 
     return { counts, binEdges, maxCount };
 }
 
 export function generateAsciiArt(image: GrayscaleImage, width: number = 80): string {
     if (width <= 0) throw new Error("ASCII art width must be positive");
+    const safeWidth = Math.min(Math.floor(width), 200);
 
-    const scale = image.width / width;
+    const scale = image.width / safeWidth;
     const height = Math.floor(image.height / scale / 1.8); // Adjust for character aspect ratio
     const chars = " .:-=+*#%@";
     let result = '';
 
     for (let y = 0; y < height; y++) {
         let row = '';
-        for (let x = 0; x < width; x++) {
+        for (let x = 0; x < safeWidth; x++) {
             const srcX = Math.floor(x * scale);
             const srcY = Math.floor(y * scale * 1.8);
             const value = image.pixels[srcY * image.width + srcX];

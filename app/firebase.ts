@@ -16,12 +16,14 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 
-// Allowed email addresses
-const ALLOWED_EMAILS = [
-  "luis.angel@matchmindnet.com",
-  "langelmd@gmail.com",
-  "williszhang@google.com"
-];
+// Allowed email addresses configured dynamically via environment variables
+const getAllowedEmails = (): string[] => {
+  const envEmails = import.meta.env.VITE_ALLOWED_EMAILS;
+  if (typeof envEmails === 'string' && envEmails.trim()) {
+    return envEmails.split(',').map(e => e.trim().toLowerCase());
+  }
+  return [];
+};
 
 // Google Auth Provider
 const googleProvider = new GoogleAuthProvider();
@@ -32,11 +34,12 @@ export async function signInWithGoogle() {
     const result = await signInWithPopup(auth, googleProvider);
     const user = result.user;
     
-    // Check if user email is in the allowed list
-    if (!ALLOWED_EMAILS.includes(user.email || "")) {
+    // Check if user email is authorized if an allowlist is configured
+    const allowed = getAllowedEmails();
+    if (allowed.length > 0 && !allowed.includes((user.email || "").toLowerCase())) {
       // Sign out the user if not authorized
       await signOut(auth);
-      throw new Error(`Access denied. Email ${user.email} is not authorized to use this application.`);
+      throw new Error("Access denied. Your email account is not authorized to use this application.");
     }
     
     return user;
@@ -59,8 +62,9 @@ export async function signOutUser() {
 // Auth state observer
 export function onAuthStateChange(callback: (user: User | null) => void) {
   return onAuthStateChanged(auth, (user) => {
-    // If user is signed in, check if they're still in the allowed list
-    if (user && !ALLOWED_EMAILS.includes(user.email || "")) {
+    // If user is signed in, check authorization against configured list
+    const allowed = getAllowedEmails();
+    if (user && allowed.length > 0 && !allowed.includes((user.email || "").toLowerCase())) {
       signOut(auth);
       callback(null);
     } else {

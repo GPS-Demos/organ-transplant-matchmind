@@ -12,14 +12,15 @@ const ScreenCaptureModal: React.FC<ScreenCaptureModalProps> = ({ mode, onClose, 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const recordedChunksRef = useRef<Blob[]>([]);
   
+  const streamRef = useRef<MediaStream | null>(null);
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [isRecording, setIsRecording] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const startScreenCapture = useCallback(async () => {
     setError(null);
-    if (stream) {
-      stream.getTracks().forEach(track => track.stop());
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach(track => track.stop());
     }
     setStream(null);
 
@@ -33,6 +34,7 @@ const ScreenCaptureModal: React.FC<ScreenCaptureModalProps> = ({ mode, onClose, 
         onClose();
       });
 
+      streamRef.current = mediaStream;
       setStream(mediaStream);
       if (videoRef.current) {
         videoRef.current.srcObject = mediaStream;
@@ -49,14 +51,15 @@ const ScreenCaptureModal: React.FC<ScreenCaptureModalProps> = ({ mode, onClose, 
         console.error("Error accessing screen capture:", err);
         setError(message);
     }
-  }, [onClose, stream]);
+  }, [onClose]);
 
   useEffect(() => {
     startScreenCapture();
 
     return () => {
-      if (stream) {
-        stream.getTracks().forEach(track => track.stop());
+      streamRef.current?.getTracks().forEach(track => track.stop());
+      if (videoRef.current) {
+        videoRef.current.srcObject = null;
       }
       if (mediaRecorderRef.current?.state === 'recording') {
         mediaRecorderRef.current.stop();

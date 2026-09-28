@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import Card from '../Card';
 import Section from '../Section';
 import { Recipient, DonorData } from '../../types';
@@ -118,19 +118,30 @@ const RecipientHub: React.FC<RecipientHubProps> = ({ onRunMatch, donorData }) =>
         onRunMatch(selectedRecipients);
     };
 
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
     const handleStartSync = () => {
         setDataStage('loading');
         setTimeout(() => {
             setDataStage('selection');
         }, 2500); // Simulate network delay
     };
+
+    const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (e.target.files && e.target.files.length > 0) {
+            handleStartSync();
+        }
+    };
     
     const HeaderInfo = () => (
-        <div className="text-center mb-6 pb-4 border-b border-gray-200">
+        <div className="text-center mb-6 pb-4 border-b border-gray-200 flex items-center justify-center space-x-2">
             <span className="text-sm font-medium text-gray-500">Donor ID: </span>
             <span className="text-sm font-semibold text-gray-800 mr-4">{donorData.summary.donorId}</span>
             <span className="text-sm font-medium text-gray-500">Match Run: </span>
             <span className="text-sm font-semibold text-gray-800">{donorData.summary.matchId}</span>
+            <span className="ml-3 inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-amber-100 text-amber-800">
+                Demo Simulation
+            </span>
         </div>
     );
     
@@ -142,6 +153,13 @@ const RecipientHub: React.FC<RecipientHubProps> = ({ onRunMatch, donorData }) =>
                     <p className="text-gray-600 mb-8">
                         To begin the matching process, please load your center's active transplant list. You can sync directly with your cloud database or upload a file manually.
                     </p>
+                    <input
+                        type="file"
+                        ref={fileInputRef}
+                        onChange={handleFileInputChange}
+                        accept=".csv,.xls,.xlsx"
+                        className="hidden"
+                    />
                     <div className="space-y-4 sm:space-y-0 sm:grid sm:grid-cols-2 sm:gap-6">
                         <button
                             type="button"
@@ -154,7 +172,7 @@ const RecipientHub: React.FC<RecipientHubProps> = ({ onRunMatch, donorData }) =>
                         </button>
                         <button
                             type="button"
-                            onClick={onSync}
+                            onClick={() => fileInputRef.current?.click()}
                             className="w-full h-full p-6 text-center border rounded-lg shadow-sm transition-all duration-200 flex flex-col items-center justify-center space-y-4 border-gray-200 bg-white hover:border-blue-500 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
                         >
                              <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1}><path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>

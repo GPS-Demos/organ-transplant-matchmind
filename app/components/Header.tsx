@@ -13,11 +13,11 @@ interface HeaderProps {
 }
 
 const ThemeToggleButton: React.FC = () => {
-    // A function to safely get the initial theme from localStorage or OS preference.
+    // A function to safely get the initial theme from sessionStorage or OS preference.
     const getInitialTheme = () => {
         // Check if we're in a browser environment
-        if (typeof window !== 'undefined' && window.localStorage) {
-            const storedTheme = window.localStorage.getItem('theme');
+        if (typeof window !== 'undefined' && window.sessionStorage) {
+            const storedTheme = window.sessionStorage.getItem('theme');
             // If a theme is stored, use it.
             if (storedTheme) {
                 return storedTheme === 'dark';
@@ -36,10 +36,10 @@ const ThemeToggleButton: React.FC = () => {
         const root = window.document.documentElement;
         if (isDarkMode) {
             root.classList.add('dark');
-            localStorage.setItem('theme', 'dark');
+            try { sessionStorage.setItem('theme', 'dark'); } catch (_) {}
         } else {
             root.classList.remove('dark');
-            localStorage.setItem('theme', 'light');
+            try { sessionStorage.setItem('theme', 'light'); } catch (_) {}
         }
     }, [isDarkMode]);
 

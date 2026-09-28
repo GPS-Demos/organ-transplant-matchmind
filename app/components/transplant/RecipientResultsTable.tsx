@@ -69,18 +69,18 @@ const RecipientResultsTable: React.FC<RecipientResultsTableProps> = ({ results, 
                                         <td className="p-3 font-semibold text-blue-700 dark:text-blue-400">{result.recipient.name}</td>
                                         <td className="p-3 text-gray-600 dark:text-gray-400">{result.recipient.age} / {result.recipient.sex}</td>
                                         <td className="p-3 text-gray-600 dark:text-gray-400">{result.recipient.bloodType}</td>
-                                        <td className={`p-3 text-center font-bold ${result.immunology.vxmAnalysis.predictedOutcome[0].predictedResult === 'Positive' ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'}`}>
-                                            {result.immunology.vxmAnalysis.predictedOutcome[0].predictedResult}
+                                        <td className={`p-3 text-center font-bold ${result.immunology?.vxmAnalysis?.predictedOutcome?.[0]?.predictedResult === 'Positive' ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'}`}>
+                                            {result.immunology?.vxmAnalysis?.predictedOutcome?.[0]?.predictedResult || 'N/A'}
                                         </td>
-                                        <td className="p-3 text-center text-gray-600 dark:text-gray-400">{result.immunology.vxmAnalysis.mfiSummation.find(s => s.class === 'Total')?.totalMfi}</td>
+                                        <td className="p-3 text-center text-gray-600 dark:text-gray-400">{result.immunology?.vxmAnalysis?.mfiSummation?.find(s => s.class === 'Total')?.totalMfi ?? 'N/A'}</td>
                                         <td className="p-3">
                                             <div className="flex justify-center">
-                                                <StatusIndicator color={result.immunology.epletMismatchAnalysis.riskStratification.calculated[0].riskClassification.color} />
+                                                <StatusIndicator color={result.immunology?.epletMismatchAnalysis?.riskStratification?.calculated?.[0]?.riskClassification?.color || 'gray'} />
                                             </div>
                                         </td>
                                         <td className="p-3">
                                             <div className="flex justify-center">
-                                                <StatusIndicator color={getRiskColor(result.immunology.executiveSummary.risk)} />
+                                                <StatusIndicator color={getRiskColor(result.immunology?.executiveSummary?.risk)} />
                                             </div>
                                         </td>
                                         <td className="p-3 text-center font-bold text-gray-600 dark:text-gray-300">{sizingScore}</td>

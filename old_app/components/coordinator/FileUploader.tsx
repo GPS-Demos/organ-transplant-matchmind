@@ -51,6 +51,10 @@ const FileUploader: React.FC<FileUploaderProps> = ({ onFileAdd, onFhirImport }) 
 
     useEffect(() => {
         const handlePaste = (event: ClipboardEvent) => {
+            const target = event.target as HTMLElement;
+            if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
+                return;
+            }
             if (event.clipboardData?.files.length) {
                 const file = event.clipboardData.files[0];
                 if (file.type.startsWith('image/')) {
@@ -69,12 +73,16 @@ const FileUploader: React.FC<FileUploaderProps> = ({ onFileAdd, onFhirImport }) 
     const onDrop = useCallback((acceptedFiles: File[]) => {
         acceptedFiles.forEach(file => {
             if (file.type === 'application/json' || file.name.toLowerCase().endsWith('.json')) {
+                if (file.size > 5 * 1024 * 1024) {
+                    setError(`JSON file "${file.name}" is too large (max 5MB).`);
+                    return;
+                }
                 const reader = new FileReader();
                 reader.onload = (event) => {
                     try {
                         const json = JSON.parse(event.target?.result as string);
                         // Simple check for a FHIR bundle
-                        if (json.resourceType === 'Bundle' && Array.isArray(json.entry)) {
+                        if (json && json.resourceType === 'Bundle' && Array.isArray(json.entry)) {
                             onFhirImport(json);
                         } else {
                             // If it's JSON but not a FHIR bundle, treat as a normal doc for now

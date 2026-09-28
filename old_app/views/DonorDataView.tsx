@@ -62,6 +62,15 @@ const DonorDataView: React.FC<DonorDataViewProps> = (props) => {
     const visibleTabs = MAIN_TABS.filter(tab => persona && tab.visibleTo.includes(persona));
     
     const renderContent = () => {
+        const currentTabDef = MAIN_TABS.find(tab => tab.id === activeTab);
+        if (!currentTabDef || (persona && !currentTabDef.visibleTo.includes(persona))) {
+            return (
+                <div className="p-8 text-center text-red-600">
+                    <p className="font-semibold">Access Denied</p>
+                    <p className="text-sm mt-1">Your current role is not authorized to view this section.</p>
+                </div>
+            );
+        }
         switch (activeTab) {
             case 'Coordinator Hub':
                 return <CoordinatorHub {...props} />;

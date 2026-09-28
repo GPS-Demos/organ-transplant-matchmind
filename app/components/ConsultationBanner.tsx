@@ -18,14 +18,16 @@ const ConsultationBanner: React.FC<ConsultationBannerProps> = ({ onAccept }) => 
                             <span className="hidden md:inline">A consultation request was sent. Waiting for a physician to accept.</span>
                         </p>
                     </div>
-                    <div className="order-3 mt-2 flex-shrink-0 w-full sm:order-2 sm:mt-0 sm:w-auto">
-                        <button
-                            onClick={onAccept}
-                            className="flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-blue-600 bg-white hover:bg-blue-50 dark:bg-blue-200 dark:hover:bg-blue-100 dark:text-blue-800"
-                        >
-                            (Demo) Simulate Physician Accept
-                        </button>
-                    </div>
+                    {(Boolean(import.meta.env?.DEV) || process.env.NODE_ENV !== 'production') && (
+                        <div className="order-3 mt-2 flex-shrink-0 w-full sm:order-2 sm:mt-0 sm:w-auto">
+                            <button
+                                onClick={onAccept}
+                                className="flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-blue-600 bg-white hover:bg-blue-50 dark:bg-blue-200 dark:hover:bg-blue-100 dark:text-blue-800"
+                            >
+                                (Demo) Simulate Physician Accept
+                            </button>
+                        </div>
+                    )}
                 </div>
             </div>
         </div>

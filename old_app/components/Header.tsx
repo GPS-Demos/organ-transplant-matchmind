@@ -13,8 +13,8 @@ interface HeaderProps {
 
 const ThemeToggleButton: React.FC = () => {
     const [isDarkMode, setIsDarkMode] = useState(() => {
-        if (typeof window !== 'undefined' && window.localStorage) {
-            return localStorage.getItem('theme') === 'dark';
+        if (typeof window !== 'undefined' && window.sessionStorage) {
+            return sessionStorage.getItem('theme') === 'dark';
         }
         return false;
     });
@@ -22,10 +22,10 @@ const ThemeToggleButton: React.FC = () => {
     useEffect(() => {
         if (isDarkMode) {
             document.documentElement.classList.add('dark');
-            localStorage.setItem('theme', 'dark');
+            try { sessionStorage.setItem('theme', 'dark'); } catch (_) {}
         } else {
             document.documentElement.classList.remove('dark');
-            localStorage.setItem('theme', 'light');
+            try { sessionStorage.setItem('theme', 'light'); } catch (_) {}
         }
     }, [isDarkMode]);
 
@@ -72,7 +72,7 @@ const Header: React.FC<HeaderProps> = ({ userRole, persona, onLogout, onSwitchPe
                         <h1 className="text-2xl font-bold">
                             <span className="text-orange-600">Match</span><span className="text-teal-500">Mind</span>
                         </h1>
-                        {persona && (
+                        {persona && userRole === 'admin' ? (
                             <div className="relative">
                                 <button 
                                     onClick={() => setShowPersonaDropdown(!showPersonaDropdown)}
@@ -107,7 +107,11 @@ const Header: React.FC<HeaderProps> = ({ userRole, persona, onLogout, onSwitchPe
                                     </div>
                                 )}
                             </div>
-                        )}
+                        ) : persona ? (
+                            <span className="bg-blue-100 text-blue-800 text-xs font-semibold px-3 py-1.5 rounded-full dark:bg-blue-900 dark:text-blue-300">
+                                {getPersonaLabel(persona)}
+                            </span>
+                        ) : null}
                     </div>
 
                     <div className="flex-grow flex justify-center items-center">

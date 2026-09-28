@@ -24,7 +24,7 @@ const NotificationToast: React.FC<NotificationToastProps> = ({ notification, onD
             consulting_doctor: 'Consulting Doctor',
             ai_tools: 'AI Tools'
         };
-        return labels[persona] || persona;
+        return (persona && Object.prototype.hasOwnProperty.call(labels, persona)) ? labels[persona] : String(persona || 'Unknown');
     };
 
     const getPersonaColor = (persona: Persona): string => {
@@ -35,7 +35,7 @@ const NotificationToast: React.FC<NotificationToastProps> = ({ notification, onD
             consulting_doctor: 'border-orange-400 bg-orange-50',
             ai_tools: 'border-gray-400 bg-gray-50'
         };
-        return colors[persona] || 'border-gray-400 bg-gray-50';
+        return (persona && Object.prototype.hasOwnProperty.call(colors, persona)) ? colors[persona] : 'border-gray-400 bg-gray-50';
     };
 
     return (

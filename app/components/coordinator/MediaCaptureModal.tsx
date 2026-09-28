@@ -12,13 +12,17 @@ const MediaCaptureModal: React.FC<MediaCaptureModalProps> = ({ mode, onClose, on
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const recordedChunksRef = useRef<Blob[]>([]);
   
+  const streamRef = useRef<MediaStream | null>(null);
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [isRecording, setIsRecording] = useState(false);
 
   useEffect(() => {
+    let activeStream: MediaStream | null = null;
     const startCamera = async () => {
       try {
         const mediaStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        activeStream = mediaStream;
+        streamRef.current = mediaStream;
         setStream(mediaStream);
         if (videoRef.current) {
           videoRef.current.srcObject = mediaStream;
@@ -33,8 +37,12 @@ const MediaCaptureModal: React.FC<MediaCaptureModalProps> = ({ mode, onClose, on
     startCamera();
 
     return () => {
-      stream?.getTracks().forEach(track => track.stop());
-       if (mediaRecorderRef.current?.state === 'recording') {
+      activeStream?.getTracks().forEach(track => track.stop());
+      streamRef.current?.getTracks().forEach(track => track.stop());
+      if (videoRef.current) {
+        videoRef.current.srcObject = null;
+      }
+      if (mediaRecorderRef.current?.state === 'recording') {
         mediaRecorderRef.current.stop();
       }
     };

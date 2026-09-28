@@ -69,7 +69,7 @@ const ImageViewer: React.FC<{ image: GrayscaleImage; studyDate?: string; studyTi
         if (!canvasRef.current || !image) return;
         const canvas = canvasRef.current;
         const ctx = canvas.getContext('2d');
-        if (!ctx) return;
+        if (!ctx || !image || image.width <= 0 || image.height <= 0 || image.width > 16384 || image.height > 16384) return;
 
         canvas.width = image.width;
         canvas.height = image.height;
@@ -124,7 +124,7 @@ const MetadataViewer: React.FC<{ dataset: DicomData['dataset'] }> = ({ dataset }
         <h3 className="text-xl font-bold text-cyan-400 mb-4">DICOM Metadata</h3>
         <pre className="text-sm whitespace-pre-wrap">
             {JSON.stringify(dataset, (key, value) => {
-                 if (key === 'PixelData') return `[...${value.length} bytes...]`;
+                 if (key === 'PixelData') return value ? `[...${value.length ?? 0} bytes...]` : '[...empty...]';
                  if (value instanceof Uint8Array) return `[...binary data...]`;
                  return value;
             }, 2)}

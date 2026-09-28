@@ -22,9 +22,16 @@ const PresenceIndicator: React.FC<PresenceIndicatorProps> = ({ donorId, currentP
             const storageKey = `presence-${donorId}`;
             const now = Date.now();
 
-            // Get existing presence data
-            const storedData = localStorage.getItem(storageKey);
-            let presenceList: PresenceData[] = storedData ? JSON.parse(storedData) : [];
+            let presenceList: PresenceData[] = [];
+            try {
+                const storedData = sessionStorage.getItem(storageKey);
+                if (storedData) {
+                    presenceList = JSON.parse(storedData);
+                }
+            } catch (e) {
+                console.error("Error reading presence data:", e);
+                presenceList = [];
+            }
 
             // Update or add current user's presence
             presenceList = presenceList.filter(p => p.sessionId !== sessionId);
@@ -33,7 +40,11 @@ const PresenceIndicator: React.FC<PresenceIndicatorProps> = ({ donorId, currentP
             // Remove stale presence (older than timeout)
             presenceList = presenceList.filter(p => now - p.timestamp < PRESENCE_TIMEOUT);
 
-            localStorage.setItem(storageKey, JSON.stringify(presenceList));
+            try {
+                sessionStorage.setItem(storageKey, JSON.stringify(presenceList));
+            } catch (e) {
+                console.error("Error saving presence data:", e);
+            }
             setActiveUsers(presenceList.filter(p => p.sessionId !== sessionId));
         };
 
@@ -48,11 +59,15 @@ const PresenceIndicator: React.FC<PresenceIndicatorProps> = ({ donorId, currentP
             clearInterval(interval);
             // Remove this user's presence
             const storageKey = `presence-${donorId}`;
-            const storedData = localStorage.getItem(storageKey);
-            if (storedData) {
-                let presenceList: PresenceData[] = JSON.parse(storedData);
-                presenceList = presenceList.filter(p => p.sessionId !== sessionId);
-                localStorage.setItem(storageKey, JSON.stringify(presenceList));
+            try {
+                const storedData = sessionStorage.getItem(storageKey);
+                if (storedData) {
+                    let presenceList: PresenceData[] = JSON.parse(storedData);
+                    presenceList = presenceList.filter(p => p.sessionId !== sessionId);
+                    sessionStorage.setItem(storageKey, JSON.stringify(presenceList));
+                }
+            } catch (e) {
+                console.error("Error cleaning up presence data:", e);
             }
         };
     }, [donorId, currentPersona, sessionId]);

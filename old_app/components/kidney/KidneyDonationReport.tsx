@@ -51,11 +51,16 @@ const KidneyDonationReport: React.FC<KidneyDonationReportProps> = ({ donorData, 
       </button>
     );
     
-    const groupedData: Record<string, RiskAlgorithmFinding[]> = riskAlgorithm.reduce((acc: Record<string, RiskAlgorithmFinding[]>, item: RiskAlgorithmFinding) => {
+    const groupedData: Record<string, RiskAlgorithmFinding[]> = (riskAlgorithm || []).reduce((acc: Record<string, RiskAlgorithmFinding[]>, item: RiskAlgorithmFinding) => {
         const key = item.category || 'TOTAL SCORE';
-        (acc[key] = acc[key] || []).push(item);
+        if (key && !['__proto__', 'constructor', 'prototype'].includes(key)) {
+            if (!Object.prototype.hasOwnProperty.call(acc, key)) {
+                acc[key] = [];
+            }
+            acc[key].push(item);
+        }
         return acc;
-    }, {});
+    }, Object.create(null));
     
     return (
         <>

@@ -1,6 +1,6 @@
 
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { UploadedFile } from '../../types';
 
 interface MediaPreviewModalProps {
@@ -9,6 +9,8 @@ interface MediaPreviewModalProps {
 }
 
 const MediaPreviewModal: React.FC<MediaPreviewModalProps> = ({ file, onClose }) => {
+    const [mediaUrl, setMediaUrl] = useState<string | null>(null);
+
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
             if (e.key === 'Escape') {
@@ -20,6 +22,18 @@ const MediaPreviewModal: React.FC<MediaPreviewModalProps> = ({ file, onClose }) 
             window.removeEventListener('keydown', handleKeyDown);
         };
     }, [onClose]);
+
+    useEffect(() => {
+        if (!file?.file) {
+            setMediaUrl(null);
+            return;
+        }
+        const url = URL.createObjectURL(file.file);
+        setMediaUrl(url);
+        return () => {
+            URL.revokeObjectURL(url);
+        };
+    }, [file]);
 
     if (!file) return null;
 
@@ -40,11 +54,11 @@ const MediaPreviewModal: React.FC<MediaPreviewModalProps> = ({ file, onClose }) 
                         </button>
                     </div>
                     <div className="mt-4 flex-grow overflow-auto flex items-center justify-center">
-                        {file.file.type.startsWith('image/') ? (
-                            <img src={URL.createObjectURL(file.file)} alt={file.file.name} className="max-w-full max-h-full object-contain" />
+                        {mediaUrl && (file.file.type.startsWith('image/') ? (
+                            <img src={mediaUrl} alt={file.file.name} className="max-w-full max-h-full object-contain" />
                         ) : (
-                            <video src={URL.createObjectURL(file.file)} className="max-w-full max-h-full object-contain" controls autoPlay />
-                        )}
+                            <video src={mediaUrl} className="max-w-full max-h-full object-contain" controls autoPlay />
+                        ))}
                     </div>
                 </div>
             </div>

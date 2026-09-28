@@ -69,6 +69,14 @@ const AiEditModal: React.FC<AiEditModalProps> = ({ isOpen, onClose, onSubmit, se
 
         recognitionRef.current = recognition;
 
+        return () => {
+            try {
+                recognition.stop();
+            } catch {
+                // Ignore if already stopped
+            }
+            recognitionRef.current = null;
+        };
     }, [isOpen]);
 
     const handleToggleListen = () => {

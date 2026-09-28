@@ -3,10 +3,10 @@ import { DonorData, UploadedFile } from '../types';
 // Mock file objects to simulate the state of the uploader for this case.
 // In a real app, these would not be hardcoded.
 export const UPLOADED_FILES_2025_22206: UploadedFile[] = [
-    { id: 'file1', file: new File([''], 'ERIE COUNTY MEDICAL CENTER CORPORATION.pdf'), status: 'success', progress: 100, mediaType: 'Donor Summary, Labs, CT, CXR' },
+    { id: 'file1', file: new File([''], 'REGIONAL MEDICAL CENTER CORPORATION.pdf'), status: 'success', progress: 100, mediaType: 'Donor Summary, Labs, CT, CXR' },
     { id: 'file2', file: new File([''], 'UDRAI - DONOR > 12 YRS OLD.pdf'), status: 'success', progress: 100, mediaType: 'Patient Interview Notes' },
     { id: 'file3', file: new File([''], 'Hospital_CT_CTA Chest, Abdomen and Pelvis (2).pdf'), status: 'success', progress: 100, mediaType: 'CT, CXR' },
-    { id: 'file4', file: new File([''], 'ERIE COUNTY MEDICAL CENTER DIVISION OF CARDIOLOGY.pdf'), status: 'success', progress: 100, mediaType: 'ECHO, Cardiac Assessment' },
+    { id: 'file4', file: new File([''], 'REGIONAL MEDICAL CENTER DIVISION OF CARDIOLOGY.pdf'), status: 'success', progress: 100, mediaType: 'ECHO, Cardiac Assessment' },
     { id: 'file5', file: new File([''], 'Transthoracic Echocardiogram Study Report.pdf'), status: 'success', progress: 100, mediaType: 'ECHO' },
     { id: 'file6', file: new File([''], 'Transthoracic Echocardiogram Study Report (1).pdf'), status: 'success', progress: 100, mediaType: 'ECHO' },
     { id: 'file7', file: new File([''], 'Cardio Cath - Misc Study Report.pdf'), status: 'success', progress: 100, mediaType: 'ECHO, Cardiac' },
@@ -40,7 +40,7 @@ export const DONOR_DATA_2025_22206: DonorData = {
         "circumstanceOfDeath": "Suicide Attempt"
     },
     "history": {
-        "hpi": "The donor is a 39-year-old female with a past medical history of anxiety, depression, PTSD, ADD, hyperlipidemia, GERD, polysubstance abuse, and a history of pulmonary embolism, who was found hanging in her jail cell. Per documentation, she was hanging for approximately 6-10 minutes before being found pulseless. CPR was initiated, and Return of Spontaneous Circulation (ROSC) was achieved after an estimated downtime of 25 minutes. She was intubated and transferred to Erie County Medical Center (ECMC) on 10/11/2025 for a higher level of care. A CT scan of the head revealed a diffuse global ischemic-anoxic brain injury.",
+        "hpi": "The donor is a 39-year-old female with a past medical history of anxiety, depression, PTSD, ADD, hyperlipidemia, GERD, polysubstance abuse, and a history of pulmonary embolism, who was found hanging in her jail cell. Per documentation, she was hanging for approximately 6-10 minutes before being found pulseless. CPR was initiated, and Return of Spontaneous Circulation (ROSC) was achieved after an estimated downtime of 25 minutes. She was intubated and transferred to REGIONAL MEDICAL CENTER on 10/11/2025 for a higher level of care. A CT scan of the head revealed a diffuse global ischemic-anoxic brain injury.",
         "pmh": "The donor's past medical history is significant for anxiety, depression, PTSD, ADD, hyperlipidemia, a history of pulmonary embolism, and GERD. The Uniform Donor Risk Assessment Interview (UDRAI) also notes a history of methadone for addiction, Adderall for ADHD, gabapentin for pain, clonidine for anxiety, and valacyclovir for herpes. She had hereditary migraines for the past 10 years and herpes in her eye. A tonsillectomy was performed 29 years ago.",
         "sh": "The social history indicates a history of polysubstance abuse, including heroin, fentanyl, cocaine, meth, and marijuana, with intravenous drug use. The last use of fentanyl was reported as 5 months prior to the event, and meth use was in 2024. She was a smoker for 8 years (1/2 pack per day) and drank alcohol (beer, vodka, whiskey) approximately once a month since she was 16."
     },

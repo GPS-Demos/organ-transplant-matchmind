@@ -21,6 +21,36 @@ const ALLOWED_MEDIA_TYPES = [
     'pathology',
 ];
 
+const MediaThumbnail: React.FC<{ file: UploadedFile; onClick: () => void }> = ({ file, onClick }) => {
+    const [url, setUrl] = useState<string>('');
+
+    useEffect(() => {
+        const objectUrl = URL.createObjectURL(file.file);
+        setUrl(objectUrl);
+        return () => {
+            URL.revokeObjectURL(objectUrl);
+        };
+    }, [file.file]);
+
+    return (
+        <div className="relative group cursor-pointer" onClick={onClick}>
+            <div className="aspect-square bg-slate-100 dark:bg-gray-700 rounded-lg overflow-hidden border border-slate-200 dark:border-gray-600">
+                {url && (file.file.type.startsWith('image/') ? (
+                    <img src={url} alt={file.file.name} className="w-full h-full object-cover" />
+                ) : (
+                    <video src={url} className="w-full h-full object-cover" />
+                ))}
+            </div>
+            <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-all flex items-center justify-center rounded-lg">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-white opacity-0 group-hover:opacity-100 transition-opacity" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+            </div>
+            <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 truncate" title={file.file.name}>{file.file.name}</p>
+        </div>
+    );
+};
+
 const MediaViewer: React.FC<MediaViewerProps> = ({ files }) => {
     const [selectedFile, setSelectedFile] = useState<UploadedFile | null>(null);
 
@@ -38,21 +68,11 @@ const MediaViewer: React.FC<MediaViewerProps> = ({ files }) => {
                         {mediaFiles.length > 0 ? (
                             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
                                 {mediaFiles.map(file => (
-                                    <div key={file.id} className="relative group cursor-pointer" onClick={() => setSelectedFile(file)}>
-                                        <div className="aspect-square bg-slate-100 dark:bg-gray-700 rounded-lg overflow-hidden border border-slate-200 dark:border-gray-600">
-                                            {file.file.type.startsWith('image/') ? (
-                                                <img src={URL.createObjectURL(file.file)} alt={file.file.name} className="w-full h-full object-cover" />
-                                            ) : (
-                                                <video src={URL.createObjectURL(file.file)} className="w-full h-full object-cover" />
-                                            )}
-                                        </div>
-                                        <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-all flex items-center justify-center rounded-lg">
-                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-white opacity-0 group-hover:opacity-100 transition-opacity" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                                                <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                            </svg>
-                                        </div>
-                                        <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 truncate" title={file.file.name}>{file.file.name}</p>
-                                    </div>
+                                    <MediaThumbnail
+                                        key={file.id}
+                                        file={file}
+                                        onClick={() => setSelectedFile(file)}
+                                    />
                                 ))}
                             </div>
                         ) : (

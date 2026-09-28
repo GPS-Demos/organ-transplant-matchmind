@@ -49,9 +49,12 @@ function getPixelDataUncompressed(dataSet: any, pixelDataElement: any): number[]
         return signed ? Array.from(new Int8Array(buffer)) : Array.from(new Uint8Array(buffer));
     }
     if (bitsAllocated === 16) {
-        // DataView is needed for proper little-endian 16-bit parsing
-        const view = new DataView(buffer.buffer, buffer.byteOffset, buffer.length);
-        const values = new Array(buffer.length / 2);
+        if (buffer.length % 2 !== 0) {
+            console.warn("Buffer length for 16-bit pixel data is odd; truncating last byte for 16-bit alignment.");
+        }
+        const numValues = Math.floor(buffer.length / 2);
+        const view = new DataView(buffer.buffer, buffer.byteOffset, numValues * 2);
+        const values = new Array(numValues);
         for (let i = 0; i < values.length; i++) {
             values[i] = signed ? view.getInt16(i * 2, true) : view.getUint16(i * 2, true);
         }
@@ -138,8 +141,16 @@ function decodeJPEGLossless(dataSet: any, pixelDataElement: any): number[] {
 }
 
 function decodeRLE(dataSet: any, pixelDataElement: any): number[] {
-    const frameSize = dataSet.uint16('x00280010') * dataSet.uint16('x00280011');
+    const rows = dataSet.uint16('x00280010');
+    const cols = dataSet.uint16('x00280011');
+    if (!rows || !cols || rows > 16384 || cols > 16384) {
+        throw new Error(`Invalid DICOM dimensions for RLE decode: ${rows}x${cols}`);
+    }
+    const frameSize = rows * cols;
     const bitsAllocated = dataSet.uint16('x00280100');
+    if (bitsAllocated !== 8 && bitsAllocated !== 16) {
+        throw new Error(`Unsupported BitsAllocated in RLE: ${bitsAllocated}`);
+    }
     const bytesPerPixel = bitsAllocated / 8;
     const pixelRepresentation = dataSet.uint16('x00280103') ?? 0;
     const signed = pixelRepresentation === 1;
@@ -172,6 +183,7 @@ function decodeRLE(dataSet: any, pixelDataElement: any): number[] {
             }
         } else if (controlByte >= -127 && controlByte <= -1) { // Repeat run
             const runLength = -controlByte + 1;
+            if (compressedIdx >= compressedData.length) break;
             const value = compressedView.getUint8(compressedIdx++);
             for (let i = 0; i < runLength; i++) {
                 if (decodedIdx < decodedFrameSize) {

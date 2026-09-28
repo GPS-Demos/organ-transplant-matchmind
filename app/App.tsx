@@ -101,20 +101,20 @@ const App: React.FC = () => {
 
         const updateMyPresence = () => {
             try {
-                const existingPresence: PresenceStatus[] = JSON.parse(localStorage.getItem(presenceKey) || '[]');
+                const existingPresence: PresenceStatus[] = JSON.parse(sessionStorage.getItem(presenceKey) || '[]');
                 const otherUsers = existingPresence.filter(p => p.sessionId !== sessionId.current);
                 const myPresence: PresenceStatus = { persona, sessionId: sessionId.current };
                 const newPresence = [...otherUsers, myPresence];
-                localStorage.setItem(presenceKey, JSON.stringify(newPresence));
+                sessionStorage.setItem(presenceKey, JSON.stringify(newPresence));
                 setPresentUsers([...new Set(newPresence.map(p => p.persona))]); // Update local state
             } catch (e) { console.error("Error updating presence:", e); }
         };
         
         const removeMyPresence = () => {
              try {
-                const existingPresence: PresenceStatus[] = JSON.parse(localStorage.getItem(presenceKey) || '[]');
+                const existingPresence: PresenceStatus[] = JSON.parse(sessionStorage.getItem(presenceKey) || '[]');
                 const newPresence = existingPresence.filter(p => p.sessionId !== sessionId.current);
-                localStorage.setItem(presenceKey, JSON.stringify(newPresence));
+                sessionStorage.setItem(presenceKey, JSON.stringify(newPresence));
                  // No need to set local state, as we are leaving
              } catch (e) { console.error("Error removing presence:", e); }
         };
@@ -198,7 +198,7 @@ const App: React.FC = () => {
             }
             
             const commentsKey = `matchmind_comments_${activeDonorId}`;
-            const storedComments = localStorage.getItem(commentsKey);
+            const storedComments = sessionStorage.getItem(commentsKey);
             if (storedComments) {
                 setComments(JSON.parse(storedComments));
             } else {
@@ -217,20 +217,20 @@ const App: React.FC = () => {
         if (!activeDonorId) return;
         const newComments = [...comments, comment];
         setComments(newComments);
-        localStorage.setItem(`matchmind_comments_${activeDonorId}`, JSON.stringify(newComments));
+        sessionStorage.setItem(`matchmind_comments_${activeDonorId}`, JSON.stringify(newComments));
     };
 
     const handleTyping = (isTyping: boolean) => {
         if (!activeDonorId || !persona) return;
         const typingKey = `matchmind_typing_${activeDonorId}`;
-        const existingTyping: Record<string, TypingStatus> = JSON.parse(localStorage.getItem(typingKey) || '{}');
+        const existingTyping: Record<string, TypingStatus> = JSON.parse(sessionStorage.getItem(typingKey) || '{}');
         
         if (isTyping) {
             existingTyping[persona] = { persona, timestamp: Date.now() };
         } else {
             delete existingTyping[persona];
         }
-        localStorage.setItem(typingKey, JSON.stringify(existingTyping));
+        sessionStorage.setItem(typingKey, JSON.stringify(existingTyping));
         // Also update local state to reflect own typing status change immediately
         const now = Date.now();
         const stillTyping = Object.values(existingTyping)
@@ -258,9 +258,17 @@ const App: React.FC = () => {
         if (activeDonorId) {
             // Clean up presence on logout
             const presenceKey = `matchmind_presence_${activeDonorId}`;
-            const existingPresence: PresenceStatus[] = JSON.parse(localStorage.getItem(presenceKey) || '[]');
+            const existingPresence: PresenceStatus[] = JSON.parse(sessionStorage.getItem(presenceKey) || '[]');
             const newPresence = existingPresence.filter(p => p.sessionId !== sessionId.current);
-            localStorage.setItem(presenceKey, JSON.stringify(newPresence));
+            sessionStorage.setItem(presenceKey, JSON.stringify(newPresence));
+        }
+
+        // Full reset and clear client-side storage
+        if (typeof sessionStorage !== 'undefined') {
+            sessionStorage.clear();
+        }
+        if (typeof localStorage !== 'undefined') {
+            localStorage.clear();
         }
 
         // Full reset

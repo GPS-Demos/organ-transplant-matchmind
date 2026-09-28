@@ -59,17 +59,20 @@ const App: React.FC = () => {
                 throw firstError ? firstError.reason : new Error("No valid DICOM files found.");
             }
             
-            // Group files by SeriesInstanceUID
-            const seriesMap: { [uid: string]: DicomData[] } = {};
+            // Group files by SeriesInstanceUID safely using Object.create(null)
+            const seriesMap: Record<string, DicomData[]> = Object.create(null);
             successfullyParsed.forEach(dicom => {
                 const seriesUID = dicom.dataset.SeriesInstanceUID || 'unknown-series';
-                if (!seriesMap[seriesUID]) {
+                if (!seriesUID || ['__proto__', 'constructor', 'prototype'].includes(seriesUID)) {
+                    return;
+                }
+                if (!Object.prototype.hasOwnProperty.call(seriesMap, seriesUID)) {
                     seriesMap[seriesUID] = [];
                 }
                 seriesMap[seriesUID].push(dicom);
             });
 
-            const newStudy: DicomStudy = {};
+            const newStudy: DicomStudy = Object.create(null);
             Object.entries(seriesMap).forEach(([uid, slices], index) => {
                 // Sort slices within each series
                 slices.sort((a, b) => {

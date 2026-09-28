@@ -19,8 +19,8 @@ const RecipientSelector: React.FC<RecipientSelectorProps> = ({
         { value: 'doctor', label: 'Consulting Doctor', persona: 'consulting_doctor' }
     ];
 
-    // Filter out the current user's persona
-    const recipients = availableRecipients.filter(r => r.persona !== currentPersona);
+    // Filter out the current user's persona, but preserve 'all'
+    const recipients = availableRecipients.filter(r => r.value === 'all' || r.persona !== currentPersona);
 
     const handleToggle = (value: string) => {
         if (value === 'all') {

@@ -52,8 +52,11 @@ export const getPrompts = (): Record<string, PromptTemplate> => {
              throw new Error('Failed to parse embedded prompts.yaml content or it is empty.');
         }
         
-        const validatedPrompts: Record<string, PromptTemplate> = {};
+        const validatedPrompts: Record<string, PromptTemplate> = Object.create(null);
         for (const key in loadedPrompts) {
+            if (!Object.prototype.hasOwnProperty.call(loadedPrompts, key) || ['__proto__', 'constructor', 'prototype'].includes(key)) {
+                continue;
+            }
             const p = loadedPrompts[key];
             if (p && typeof p.title === 'string' && typeof p.description === 'string' && typeof p.prompt === 'string') {
                 validatedPrompts[key] = {
@@ -101,9 +104,13 @@ export const getWorkflows = (): Record<string, Workflow> => {
  * Updates a prompt template for the current session. Used by the AI Tools view.
  */
 export const updatePrompt = (key: string, newText: string): void => {
+    if (!key || ['__proto__', 'constructor', 'prototype'].includes(key)) {
+        console.warn(`Disallowed prompt key: ${key}`);
+        return;
+    }
     // Ensure prompts are loaded before trying to update
     const currentPrompts = getPrompts();
-    if (currentPrompts[key]) {
+    if (Object.prototype.hasOwnProperty.call(currentPrompts, key) && currentPrompts[key]) {
         currentPrompts[key].prompt = newText;
     } else {
         console.warn(`Attempted to update non-existent prompt key: ${key}`);
@@ -114,9 +121,13 @@ export const updatePrompt = (key: string, newText: string): void => {
  * Adds a new prompt template for the current session. Used by the AI Tools view.
  */
 export const addPrompt = (key: string, data: { title: string, description: string, prompt: string }): void => {
+    if (!key || ['__proto__', 'constructor', 'prototype'].includes(key)) {
+        console.warn(`Disallowed prompt key: ${key}`);
+        return;
+    }
     // Ensure prompts are loaded before trying to add
     const currentPrompts = getPrompts();
-    if (currentPrompts[key]) {
+    if (Object.prototype.hasOwnProperty.call(currentPrompts, key)) {
         console.warn(`Overwriting existing prompt key: ${key}`);
     }
     currentPrompts[key] = {
@@ -138,17 +149,19 @@ export const formatPrompt = (promptTemplate: string, data: Record<string, any>):
     // Find all {{placeholders}} in the template
     const placeholders = formatted.match(/\{\{.*?\}\}/g) || [];
 
+    const escapeRegex = (str: string) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
     for (const placeholder of placeholders) {
         // Get the key name, e.g., "jsonData" from "{{jsonData}}"
         const key = placeholder.replace(/[{}]/g, '');
-        if (data.hasOwnProperty(key)) {
+        if (Object.prototype.hasOwnProperty.call(data, key)) {
             let value = data[key];
             // If the value is an object, stringify it
             if (typeof value === 'object' && value !== null) {
                 value = JSON.stringify(value, null, 2);
             }
-            // Use a regex with the 'g' flag to replace all occurrences
-            formatted = formatted.replace(new RegExp(placeholder, 'g'), String(value));
+            // Use an anonymous replacer function to avoid interpreting replacement patterns
+            formatted = formatted.replace(new RegExp(escapeRegex(placeholder), 'g'), () => String(value));
         }
     }
     

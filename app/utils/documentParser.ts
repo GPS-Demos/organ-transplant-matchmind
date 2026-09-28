@@ -122,7 +122,7 @@ export function reconstructTableFromTokens(tokens: TextToken[]): Record<string, 
 
     // 3. Map data cells to header columns based on X-axis alignment
     for (const dataRow of dataRows) {
-        const rowObject: Record<string, string> = {};
+        const rowObject: Record<string, string> = Object.create(null);
         // First token is often the row header (e.g., the test name like 'WBC')
         const rowHeaderText = dataRow[0]?.text.trim();
 
@@ -137,7 +137,7 @@ export function reconstructTableFromTokens(tokens: TextToken[]): Record<string, 
             
             // Sanitize header text to be a valid key
             const headerKey = headerToken.text.trim().replace(/[^a-zA-Z0-9]/g, '_').toLowerCase();
-            if (headerKey) {
+            if (headerKey && !['__proto__', 'constructor', 'prototype'].includes(headerKey)) {
                  rowObject[headerKey] = bestMatch ? bestMatch.text.trim() : "";
             }
         }
